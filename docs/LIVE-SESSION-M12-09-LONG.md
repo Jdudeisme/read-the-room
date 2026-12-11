@@ -58,18 +58,19 @@ reliable.
   `lost=` is **not** used to count slips: it read negative through the
   12-10 burst (FIELD-NOTES 2026-12-10 addendum).
 
-## A. Decisions (founder, before the run)
+## A. Decisions (founder, 2026-12-11)
 
-1. **This sheet and the reading in section G**, including the thresholds
-   above (0.5 dB, 6 reports, 180 s). They're pre-registered: they can
-   change now, not afterwards.
-2. **No audio is recorded** (`RTR_DEBUG_CANCEL_CLIP_S=0`). The log and the
+1. **This sheet and the reading in section G: approved,** including the
+   thresholds above (0.5 dB, 6 reports, 180 s) and the coverage rule
+   (270 music reports, 5 slip episodes). They're pre-registered: they
+   can't change afterwards.
+2. **No audio is recorded: approved** (`RTR_DEBUG_CANCEL_CLIP_S=0`). The log and the
    frames are room-derived logs, kept under `data/` (CLAUDE.md, recording
    policy). Everyone present is told before the dashboard starts
    (section D).
 3. **The frame recorder: approved** (`scripts/record_frames.py`), for the
    11-21 comparison measures and headcount.
-4. **Length: at least 60 minutes** from the first launch. Longer is better;
+4. **Length: at least 60 minutes: approved,** from the first launch. Longer is better;
    stop whenever the evening ends.
 
 ## B. Preflight — Claude, before the dashboard starts
