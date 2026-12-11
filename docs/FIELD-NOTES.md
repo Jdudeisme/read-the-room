@@ -5,6 +5,197 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-10 (night, live, founder + 3 guests) — M12-09 group session: under group talk the live canceller matches offline `cancel()` window for window; 11-21 is not reproduced (R4), with reference slips (R3)
+
+**What this was.** The run sheet `docs/LIVE-SESSION-M12-09-GROUP.md`,
+on `main` @ `ae7843a`. Preflight B (Claude, before the guests started): clean tree, matching
+`origin/main`; 454 tests pass; `m12_09_clip_compare.py --help` lists
+`--phase`; `audio.py` has `DIAG_REF_DELAY_S`; nothing on :8000 and no
+dashboard or recorder process; `.env` has no
+`RTR_PLAYBACK_REFERENCE_*` / `_CANCEL_*` / `RTR_DEBUG_*` lines and no
+rescue flag; `record_frames.py --help` runs; 746 GB free. **The founder
+started and stopped the dashboard and the frame recorder**, each in its
+own PowerShell window, with reference on, cancellation on and
+`RTR_DEBUG_CANCEL_CLIP_S=660`. Claude confirmed that the process on :8000
+was the one just started (created 22:42:49; FIELD-NOTES 2026-09-06) and
+that the log showed `playback reference from 'Speakers (Cirrus Logic XU
+(with APO Extensions))'` and `analysing 'Microphone Array on SoundWire D
+(playback cancelled)'`. Claude started nothing.
+
+**Launch deviation: Device Guard.** The first launch, as written in run
+sheet E, failed: Windows blocked `.venv\Scripts\read-the-room-dashboard.exe`
+("blocked by your organization's Device Guard policy"). That file is pip's
+generated launcher (dated 2026-09-05); `.venv\Scripts\python.exe` was not
+blocked. The founder launched the same entry point
+(`dashboard.__main__:main`) as `.venv\Scripts\python.exe -m dashboard`, with
+the same redirect. Same code, same venv. Why the launcher is now blocked
+(Smart App Control or a policy update) is not investigated; until it is,
+run sheets that use the `.exe` launchers need the `python -m` form.
+
+**Files (kept under `data/`, not committed; CLAUDE.md recording policy):**
+- log `data/sessions/live-2026-12-10-m12-09-group.log`;
+- frames `data/sessions/live-2026-12-10-m12-09-group.frames.jsonl` (625
+  state frames, 22:43:12–23:04:00);
+- clip `data/captures/live-clip-20261210-224624.{mic,clean,ref}.wav` +
+  `.json` (660 s from 22:46:24.5; `resyncs_during` 0, `ref_read_delay_s`
+  1.008, `ref_zero_fraction` 0.0073).
+
+**Conditions** (run sheet C, filled in from the founder's report).
+
+| setting | value |
+|---|---|
+| Room / spot | the living-room alcove, laptop on the TV stand in the usual spot |
+| People | **4: JS (founder), GS, AT, JG**, the same four throughout |
+| Recording notice | the founder read section D to the guests at **22:40:00**, before the dashboard started; all agreed |
+| Seating | ~1.5 m from the laptop (founder's estimate) |
+| Windows volume | 32 %; 66 % from 23:00:25 (G4) |
+| Mic input | 34 % (checked) |
+| Power | **on battery, not plugged in** (deviation) |
+| Other apps | **a few left open** (deviation; which ones not recorded) |
+| Dolby Atmos, Spotify 100 % / Normalize / flat EQ, Do Not Disturb | reported as set |
+
+Both deviations add load or power management, the suspects from 11-21.
+They make this session's conditions, if anything, harsher than planned.
+
+**Timeline** (founder's times; log, override and frame times).
+- 22:43:12, first frame: Spotify was **already playing** *Shook Ones,
+  Pt. II* on an **Amazon device**, not the laptop (reference "silent").
+  At 22:44:06 playback moved to the laptop (frames' `device_id`); the
+  reference reads −15 dBFS from 22:44:10. RTR made no Spotify play call
+  before the founder's pick (the log's first `PUT /me/player/play` is
+  22:48:38), so RTR's bootstrap did not start the music. **The founder
+  moved playback from the Amazon device to the laptop.**
+- 22:45:03, RTR pushed *Dangerous* inside the boundary window; at the
+  22:45:18 boundary *ZEZE* played instead. 22:47:34–22:47:44, two tracks
+  lasted 6 s and 4 s (*L'Arlésienne* Prelude, *Clair de Lune*) before
+  *Money Longer*: **the founder skipped them by hand, before the pick**
+  (the run sheet forbids touching Spotify only after it). 22:47:33, "pushed track 'Dangerous' never observed after 2
+  boundaries … next-up slot cleared". *Dangerous* then played at
+  22:54:20, after the founder's pick: it was still in Spotify's
+  append-only queue.
+- 22:46:00, the live canceller's first lock; 22:46:24, "diagnostic clip:
+  recording 660 s"; 22:57:25, "diagnostic clip written".
+- **G1 22:48:37**: the founder's **Hip-Hop / mid** pick (override
+  `action: manual`; `PUT play` 22:48:38) → *Champagne Poetry* (Drake),
+  which earned `played_through` at 22:54:19. The founder counts this
+  click as the start of the test. The frame recorder had been running
+  for at least a minute by then (founder).
+- **G2 22:53:27**: everyone silent. One guest made soft GameCube
+  controller sounds until ~22:53:34 (7 s); the clip's first settled G2
+  window starts at 22:53:39, so they fall inside the excluded transition.
+- **G3 22:56:27**: talking again.
+- **G4 23:00:25**: Windows 66 %.
+- 23:04:05: the founder stopped the frame recorder, then the dashboard.
+
+**The clip window shifted.** The sheet expected the clip to start ~30 s
+after a lock that follows the pick. The music was already playing, so the
+canceller locked at 22:46:00 and the clip ran 22:46:24–22:57:25: ~2 min
+of talk before the pick, **all of G1 and G2**, and only the first ~50 s
+of G3. The pre-registered talk windows (G1 + G3 settled windows in the
+clip) still number 65, well over the 10 required.
+
+**Clip comparison** (`python scripts/m12_09_clip_compare.py
+data/captures/live-clip-20261210-224624 --phase pre=22:46:24 --phase
+G1=22:48:37 --phase G2=22:53:27 --phase G3=22:56:27`; no zero-fill
+warning). Per phase, settled windows, transitions excluded:
+
+| phase | n | live energy | offline energy | live music | offline music | clean louder |
+|---|---|---|---|---|---|---|
+| pre (talk) | 22 | 2.4 dB | 2.4 dB | 18.0 dB | 18.1 dB | 14 % |
+| G1 (talk) | 56 | 2.7 dB | 2.7 dB | 17.5 dB | 17.5 dB | 4 % |
+| G2 (silent) | 34 | 8.7 dB | 8.9 dB | 22.7 dB | 22.8 dB | 0 % |
+| G3 (talk) | 9 | 5.2 dB | 5.2 dB | 20.8 dB | 20.8 dB | 0 % |
+
+Over the 65 talk windows pooled: live music reduction **18.2 dB**, offline
+**18.2 dB**; offline − live median **0.0 dB**, largest single window
+**0.3 dB**; energy reduction 2.9 / 2.9 dB; live clean louder than the mic
+in **2 of 65** (3 %). The offline canceller reproduced the live relock
+sequence (offline re-locks at 14, 88, 456, 600 s ↔ live 22:46:00, 22:48:00,
+22:54:00, 22:56:30).
+
+**Section G, line by line.**
+- **R1, live path at fault: does not hold.** Offline exceeds live by
+  0.0 dB (median over the talk windows), not by more than 1.2 dB.
+- **R2, this group's talk defeats any canceller: does not hold.** Live is
+  within 1.2 dB of offline, but offline music reduction is 18.2 dB, not
+  below 12.4 dB.
+- **R4, not reproduced: HOLDS.** Live within 1.2 dB of offline and offline
+  ≥ 12.4 dB. Under four people's conversation at ~1.5 m and 32 %, the live
+  canceller removed the music as well as offline `cancel()` does on the
+  same audio, and by more than offline did on 11-20's lowest group take
+  (13.6 dB; songs differ, so that last comparison is indicative only).
+- **R3, reference slips: HOLDS.** Inside the clip the live canceller
+  re-locked 3 times (shift 22:48:00, reset 22:54:00, shift 22:56:30), the
+  offline lag changed at 88, 456 and 600 s, and live reports carry
+  `lost=+N ms` with N > 0 (+4, +5, +11 ms). Data discontinuities: **6 in
+  the clip, 35 in the session** (~21 min). Note: most `lost=` values
+  alternate +11 / −11 ms between reports and net to ~0, which looks like
+  accounting jitter rather than lost audio; the rule as written counts any
+  N > 0, so R3 holds as written.
+- **R5, the canceller adds energy: does not hold.** 3 % of talk windows
+  (G1 4 %, G3 0 %), at or below 10 %. G2: 0 %.
+
+**Reported, not decided on.**
+- **Frames, per phase** (`loudness_dbfs` − `clean_loudness_dbfs`, frames
+  with music; the 11-21 measures):
+
+  | phase | frames | raw − clean, median (p10 / p90) | clean louder | dominance, median |
+  |---|---|---|---|---|
+  | pre | 160 | 0.0 dB (−0.2 / 3.5) | 14 % | 0.05 |
+  | G1 | 145 | **2.7 dB** (1.4 / 4.4) | **3 %** | 0.62 |
+  | G2 | 90 | 7.6 dB (2.6 / 12.1) | 0 % | 0.99 |
+  | G3 | 119 | 3.6 dB (0.9 / 5.8) | 5 % | 0.64 |
+  | G4 (66 %) | 108 | 6.3 dB (3.3 / 8.4) | 4 % | 0.92 |
+
+  11-21's were 0.1–0.5 dB with 31 % clean louder. G1 here sits with the
+  offline 11-20 group takes (2.3–3.5 dB, 0–7 %). (The `pre` row includes
+  the Amazon-device minute, when the laptop played nothing.)
+- **Slips cost seconds, not the session.** The discontinuity before
+  22:54:00 was followed by a reset re-lock (0.5 dB in that report) and the
+  one at ~22:56:15 by a ~10 s drop during the silence (clip windows
+  585–595 s: 2.6 / 3.5 dB energy, music 3.8 / 5.6 dB, against ~12 / ~25 dB
+  around them) and a shift re-lock at 22:56:30. Each recovered within
+  ~10–20 s.
+- **Clean louder at song changes, live and offline alike.** The two
+  pre-pick windows at clip 70–80 s (22:47:34–44, the two skips; reference
+  −29.5 then −8.2 dBFS) read −12.1 / −10.9 dB live and −14.5 / −15.9 dB
+  offline (live report 22:47:40: coherence 0.009, −14.6 dB). The two
+  clean-louder talk windows in G1 (clip 260–265 and 275–280 s) fall in a
+  quiet passage (reference −25 to −17 dBFS) and read −2.0 dB both ways.
+  Since offline does it too, this is the canceller's behaviour on abrupt
+  reference changes and quiet passages, not the live path. 11-21 had
+  several manual picks; whether its 31 % clean-louder frames cluster at
+  track changes is the R4 next step below.
+- **G1 vs G3** (different songs, ±5.5 dB from the music alone): music
+  reduction 17.5 vs 20.8 dB (G3 only 9 windows).
+- **G4:** raw − clean 6.3 dB at 66 % under talk, vs 3.6 dB in G3 at 32 %:
+  louder music relative to the same talk, as expected for a talk-capped
+  measure.
+- **Headcount (M12-07 evidence), 4 people talking, cancellation on:**
+  `solo` in **145 / 145** G1 frames, 107 / 119 in G3 (12 `pair`), 108 /
+  108 in G4 (confidence median 0.65–0.72). Before the pick, 79 `solo`, 51
+  `pair`, 20 `3`. Group talk with clean frames is badly undercounted.
+- **Queue (M9-07 observation, pre-pick):** the 22:45:03 push of
+  *Dangerous* did not play at the next boundary; it played ~9 min later,
+  after the manual pick, by which time the controller had cleared it as
+  "never observed". The boundary it missed came 72 s after the founder moved
+  playback from the Amazon device, and the hand skips followed, so it is
+  not a clean M9-07 counter-example;
+  recorded, not filed.
+
+**What it means for M12-09.** The 11-21 condition (a group talking at
+~1.5 m, 32 %) does not by itself defeat the live canceller, and the live
+path does not fall short of offline on the same audio, even on battery
+with apps open. Reference slips happen (R3) but cost ~10–20 s each at
+this rate. The dropout/misalignment hypothesis is therefore **not
+supported as the cause of 11-21's result in this condition**; what
+differed on 11-21 (5 people, the `cancel-on-by-default` branch, four
+manual picks and their track changes, load) is unexplained. **Next (R4):**
+check 11-21's differences against this session's frames, starting with
+whether 11-21's clean-louder frames cluster at track changes. Then the
+founder's decision on the M12-09 fix proposal; `cancel-on-by-default`
+stays parked until then.
+
 ## 2026-11-23 (late afternoon, live, founder alone) — M9-07 focused re-check: every pushed track played next; the next-up line hid a pushed track behind a newer pick (fixed)
 
 **What this was.** The re-check in `docs/LIVE-SESSION-M9-07-RECHECK.md`,

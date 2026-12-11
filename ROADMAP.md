@@ -710,6 +710,17 @@ with their measurements.
 > of the loopback's head, so the offline comparison failed, and the logged `reference: … dBFS` is unreliable.
 > Next: fix the clip read on `m12-09-diagnostics` (read the reference far enough behind the head), then a
 > session in the 11-21 condition (several people talking) with a working clip.
+>
+> **2026-12-10 group session (FIELD-NOTES 2026-12-10), run sheet `docs/LIVE-SESSION-M12-09-GROUP.md`:
+> R4 (not reproduced) and R3 (reference slips) hold; R1, R2, R5 do not.** Four people talking at ~1.5 m, 32 %,
+> cancellation on, on battery with apps open. Over 65 talk windows of the 660 s clip, live and offline
+> `cancel()` music reduction were both 18.2 dB median (offline − live 0.0 dB, max 0.3); clean louder than the
+> mic in 3 %. Frames: G1 raw − clean 2.7 dB, 3 % clean louder (11-21: 0.1–0.5 dB, 31 %). Slips: 3 live
+> re-locks and 6 data discontinuities in the clip, each costing ~10–20 s. Group talk does not by itself defeat
+> the live canceller, and the dropout hypothesis is not supported as 11-21's cause in this condition.
+> Clean-louder windows occur at abrupt reference changes (song skips) and quiet passages, live and offline
+> alike. Next: compare 11-21's frames with this session's (do its clean-louder frames cluster at track
+> changes?), then the founder's decision on a fix proposal. `cancel-on-by-default` stays parked.
 
 - **Problem:** In the live dashboard (`CleanSource` on the real mic and the
   WASAPI loopback), the clean stream was only 0.1–0.5 dB quieter than raw
