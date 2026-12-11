@@ -1,6 +1,7 @@
 # M12-10 — canceller: clean louder than the mic at song changes — plan (REQUIRES-REVIEW)
 
-**Status:** draft for the founder's review (2026-12-11). Nothing is built.
+**Status:** plan and D1–D4 approved by the founder, 2026-12-11, as
+recommended. Nothing is built yet.
 Step 1 is offline analysis only. Step 2 changes `src/sensing/aec.py` and so
 the clean stream, which certification, emotion, headcount and the `clean_*`
 fields read: **published sensor semantics** (CLAUDE.md, REQUIRES-REVIEW).

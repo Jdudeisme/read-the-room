@@ -767,7 +767,7 @@ with their measurements.
 ### M12-10 — Canceller: clean louder than the mic at song changes — REQUIRES-REVIEW
 
 > **Filed 2026-12-11** from the M12-09 group session (FIELD-NOTES 2026-12-10). Plan: `docs/M12-10-PLAN.md`
-> (draft, for the founder's review).
+> (plan and D1–D4 approved by the founder, 2026-12-11).
 
 - **Problem:** For ~10–20 s after some song changes, the canceller's output
   is far louder than its input. On 2026-12-10 the live log read **−14.6 dB**
