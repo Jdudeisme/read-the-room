@@ -721,6 +721,14 @@ with their measurements.
 > Clean-louder windows occur at abrupt reference changes (song skips) and quiet passages, live and offline
 > alike. Next: compare 11-21's frames with this session's (do its clean-louder frames cluster at track
 > changes?), then the founder's decision on a fix proposal. `cancel-on-by-default` stays parked.
+>
+> **11-21 check (same night, offline; FIELD-NOTES 2026-12-10 addendum): 11-21 is not attributable from
+> what survives.** Its frames were never saved. The canceller code is unchanged since its build (`aec.py`
+> identical to `4a1903b`); track changes can explain ≤ 10 % of its frames against 31 % clean louder; its
+> dropout rate (~2.3 / min) is close to tonight's (1.8 / min). Tonight every slip recovered within ~10–30 s,
+> including a 12-warning burst that moved the lag ~210 ms. The `lost=` estimate read *negative* through that
+> burst, so it under-counts slips; the lag change is the measure. Open question: does a slip ever fail to
+> recover within ~30 s? The 10 s canceller log lines answer that from any long cancellation-on session.
 
 - **Problem:** In the live dashboard (`CleanSource` on the real mic and the
   WASAPI loopback), the clean stream was only 0.1–0.5 dB quieter than raw
