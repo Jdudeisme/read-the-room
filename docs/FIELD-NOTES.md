@@ -5,6 +5,101 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-11 (offline) — M12-10 step 1: the canceller blows up on a near-silent reference under talk; the plan's partition hypothesis is ruled out
+
+**What this was.** Step 1 of `docs/M12-10-PLAN.md` (approved 2026-12-11):
+offline diagnosis, with no change to `aec.py`. The new script
+`scripts/m12_10_transients.py` drives the production `StreamingCanceller`
+with an instrumented copy of `MdfFilter.process`. A test pins its `current`
+mode bit-identical to `aec.cancel`. It records the filter's state at
+every block and runs two counterfactuals inside the script:
+- `sumnorm`: the step normalised by the summed partition power (the plan's
+  F1 form);
+- `freeze`: adaptation paused for 20 s from each event.
+
+Data: the 2026-12-10 clip (`live-clip-20261210-224624`), and synthetic
+cases built from real audio. The room is the impulse response learned on
+2026-11-20 S-MO-H32. The talk is 2026-11-20 G-C1, group talk only (its
+reference is all zeros). The event is at 60 s.
+
+**The clip** (excess = E(out) / E(in) per 0.5 s; |W| = filter norm):
+
+| event | mode | s louder (of 25) | peak excess | \|W\| peak / before |
+|---|---|---|---|---|
+| skips 22:47:34 | current | 11.0 | **24.4 dB** | **150×** |
+| | sumnorm | 9.0 | 37.0 dB | 57× |
+| | freeze | 15.0 | 2.8 dB | 1.2× |
+| quiet passage 22:50:39 | current | 12.0 | 5.3 dB | 2.8× |
+| | sumnorm | 14.0 | 8.0 dB | 3.0× |
+| | freeze | **0.0** | 0.0 dB | 1.1× |
+| pick 22:48:38 (control) | current | 3.0 | 3.2 dB | 1.3× |
+| *Dangerous* 22:54:20 (control) | current | 2.0 | 3.8 dB | 1.1× |
+| | sumnorm | 25.0 | 56.9 dB | 1.0× |
+| | freeze | 6.0 | 14.2 dB | 1.0× |
+
+Rollbacks over the whole clip: current 1, sumnorm **254**, freeze 3.
+
+**At the skips, block by block.** The reference was **exact digital
+silence** for ~2.5 s (the filter passes that through, by design). Then
+came ~3 s of **near-silent, non-zero** reference, −84 to −52 dB: the soft
+start of the next track. During those seconds |W| went 1.7 → **239**.
+When normal music returned (−27 dB), the output was 24 dB louder than the
+input until the guard rolled back (~1 s). A milder residual followed for
+~5 s. The quiet passage is the same at a smaller scale: the reference dips
+to −34…−40 dB, |W| grows 2.7×, and there's +5.3 dB when it comes back.
+
+**Synthetic cases** (current mode; talk = G-C1 overlaid):
+
+| case | no talk | with talk |
+|---|---|---|
+| step: −20 dB for 15 s, full band | no excess | 15.5 s, 7.1 dB, \|W\| 2.3× |
+| step-hp: −20 dB, high-passed > 1 kHz (low bins starved) | 5 s, 7.6 dB | **16.5 s, 33.1 dB, \|W\| 15.5×** |
+| nearsilent: 3 s at −60 dBFS | no excess (\|W\| 1.3×) | **25.1 dB, \|W\| 15.5×** |
+| gap: 2 s exact silence | none | 0.5 s, 1.3 dB |
+| slip 15 / 30 ms | ≤ 1.3 dB | ≤ 2.3 dB, ≤ 4 s |
+| slip 200 ms | 5.4 dB, 6 s | 5.8 dB, 8 s |
+
+`sumnorm` was no better in any case and often worse.
+
+**The mechanism.** In the nearsilent + talk case, per 0.5 s:
+- the reference's smoothed power `_pxx` fell **~37 dB** (+6 → −31 dB);
+- the coherence gate did close, but only by ~13–17 dB (rate 0.4–0.6 →
+  0.02–0.06);
+- `reg = REG_FRACTION × mean(_pxx)` fell with the reference, so there's no
+  floor.
+
+Net: the normalised step on a talk-dominated error ran at ~100× its normal
+size, and |W| grew 2.9 → 43.6 in 2.5 s. Then +25 dB when the music
+returned. Without talk the error is only the noise floor, so nothing grows.
+Exact silence is safe, because the pass-through branch skips adaptation.
+**Quiet but non-zero is the hazard**: a soft track opening, a fade, a quiet
+passage, or quiet material that leaves bins empty.
+
+**What it rules out or qualifies.**
+- **The plan's leading hypothesis is ruled out.** Its `overstep` measure
+  (summed partition power / the normaliser) stayed ~1–1.8 throughout, and
+  normalising by the summed power doesn't help.
+- **Reference slips are secondary.** 15–30 ms costs ≤ 2.3 dB for ≤ 4 s,
+  and 200 ms ~5.5 dB for 6–8 s. The 23:01:18 live case had no slip (FIELD-NOTES
+  2026-12-10).
+- **Pausing adaptation for long is itself harmful under talk.** Frozen for
+  20 s, the filter was fine for ~5 s, then fell behind as the music got
+  louder and excited bins it hadn't learned: ~10.8 dB in several talk cases,
+  14.2 dB at the clip's *Dangerous* control. A fix must not freeze broadly.
+- **The divergence guard** caught the large blow-ups within 0.5–1 s, but
+  not the milder ones (quiet passage: streak peaked at 24 of 32, never
+  fired).
+
+**Indicated for step 2** (for the founder's decision; the plan amendment
+records it): **bound the step when the reference goes quiet**, by flooring
+the normaliser at a fraction of the **long-term** reference power (seconds,
+not 150 ms). When the music is steady, the long-term and short-term powers
+agree, so steady-state behaviour shouldn't move. When the reference
+collapses, the step stays at normal size or below, instead of 100×. The
+fraction is a new constant, so it's swept on the plan's regression set,
+not picked. The F2 guard change is then judged on what remains (the
+milder cases). F3 stays in reserve.
+
 ## 2026-12-10 (night, live, founder + 3 guests) — M12-09 group session: under group talk the live canceller matches offline `cancel()` window for window; 11-21 is not reproduced (R4), with reference slips (R3)
 
 **What this was.** The run sheet `docs/LIVE-SESSION-M12-09-GROUP.md`,

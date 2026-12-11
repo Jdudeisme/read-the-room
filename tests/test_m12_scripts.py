@@ -193,3 +193,49 @@ def test_clip_compare_runs_end_to_end_with_phases(tmp_path, monkeypatch, capsys)
     out = capsys.readouterr().out
     assert "per phase" in out and "\n  A " in out and "\n  B " in out
     assert "offline canceller's tracker" in out
+
+
+transients = _load("m12_10_transients")
+
+
+def _echo_case(seconds=12.0, seed=3):
+    rng = np.random.default_rng(seed)
+    sr = transients.SR
+    ref = rng.normal(0, 0.1, int(seconds * sr)).astype(np.float32)
+    h = np.zeros(400)
+    h[120], h[180], h[300] = 0.5, -0.2, 0.1
+    mic = np.convolve(ref, h)[: ref.size] + rng.normal(0, 1e-3, ref.size)
+    return mic.astype(np.float32), ref
+
+
+def test_instrumented_current_mode_is_bit_identical_to_aec_cancel():
+    # M12-10 step 1 measures the production canceller, so its copied
+    # MdfFilter.process must not drift from aec.py.
+    mic, ref = _echo_case()
+    expected = transients.aec.cancel(mic, ref)
+    clean, filt, res = transients.run(mic, ref, "current")
+    assert res.relocks, "the case must lock, or the filter path isn't exercised"
+    assert np.array_equal(clean, expected.clean)
+    assert len(filt.log["t"]) > 0
+
+
+def test_freeze_mode_stops_adaptation_only_inside_its_window():
+    mic, ref = _echo_case()
+    _, filt, _ = transients.run(mic, ref, "freeze", freeze=[(10.0, 11.0)])
+    t = np.asarray(filt.log["t"])
+    w = np.asarray(filt.log["wnorm"])
+    inside = (t >= 10.05) & (t < 11.0)
+    assert np.allclose(w[inside], w[inside][0])
+    assert not np.allclose(w[(t >= 11.05)], w[inside][0])
+
+
+def test_synthetic_slip_drops_reference_samples_at_the_event():
+    sr = transients.SR
+    music = np.arange(110 * sr, dtype=np.float32)
+    h = np.array([1.0])
+    mic, ref, t0 = transients.build_synthetic(music, h, None, "slip30",
+                                              np.random.default_rng(0))
+    n0, k = int(t0 * sr), int(0.030 * sr)
+    assert ref[n0 - 1] == music[n0 - 1]
+    assert ref[n0] == music[n0 + k]
+    assert ref.size == mic.size

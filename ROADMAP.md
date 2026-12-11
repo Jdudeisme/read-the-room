@@ -768,6 +768,12 @@ with their measurements.
 
 > **Filed 2026-12-11** from the M12-09 group session (FIELD-NOTES 2026-12-10). Plan: `docs/M12-10-PLAN.md`
 > (plan and D1–D4 approved by the founder, 2026-12-11).
+>
+> **Step 1 done 2026-12-11 (FIELD-NOTES 2026-12-11, offline): the plan's leading hypothesis is ruled out.** The
+> cause is a **near-silent reference under talk**: `_pxx` falls ~37 dB, the coherence gate closes only ~13–17 dB,
+> and `reg` has no floor, so the step runs at ~100× normal and the filter inflates 15–150× (+25 dB on the
+> music's return). Exact silence is safe; slips are secondary. Proposed step 2: floor the normaliser at a
+> fraction of the long-term reference power (plan amendment), approved by the founder 2026-12-11.
 
 - **Problem:** For ~10–20 s after some song changes, the canceller's output
   is far louder than its input. On 2026-12-10 the live log read **−14.6 dB**
