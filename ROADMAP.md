@@ -764,6 +764,50 @@ with their measurements.
   of the same session. No target numbers.
 - **Effort:** M
 
+### M12-10 — Canceller: clean louder than the mic at song changes — REQUIRES-REVIEW
+
+> **Filed 2026-12-11** from the M12-09 group session (FIELD-NOTES 2026-12-10). Plan: `docs/M12-10-PLAN.md`
+> (draft, for the founder's review).
+
+- **Problem:** For ~10–20 s after some song changes, the canceller's output
+  is far louder than its input. On 2026-12-10 the live log read **−14.6 dB**
+  (22:47:40, the skips from loud hip-hop to quiet classical and back) and
+  **−17.0 dB** (23:01:20, pop to a quiet jazz piano trio) over 10 s. The
+  frames read down to −8.7 and −8.3 dB raw − clean. Offline `cancel()`
+  reproduces it on the same clip, so it's the algorithm, not the live path.
+  The 23:01:18 case had **no lag change, re-lock or dropout**, so a
+  reference slip isn't the only cause. Both cases were loud → much quieter
+  material; the two changes between similar loud tracks had none.
+- **Leading hypothesis (unconfirmed):** `MdfFilter.process` normalises the
+  step by the power of only the newest reference block (`_pxx`, τ ≈
+  150 ms), while the gradient uses all 13 partitions (208 ms). At a
+  loud → quiet change, the step grows on loud past spectra and the filter
+  inflates; `reg` is relative to `_pxx`, so there's no floor. The
+  divergence guard needs 32 consecutive divergent blocks, which talk breaks
+  up (1 rollback in the 660 s clip).
+- **Why it matters:** RTR changes songs every few minutes. Each transient
+  hands emotion and headcount a stream that is louder and less like the
+  room than raw. If an inflated filter persists under heavy talk, it is
+  also a candidate for 2026-11-21's minutes of clean-louder frames
+  (unproven; M12-09).
+- **Scope:** Step 1, offline diagnosis on the 2026-12-10 clip and synthetic
+  transitions, with no change to `aec.py`. Step 2, the fix chosen on that
+  evidence: partition-summed normalisation with an absolute floor (F1); a
+  guard that counts fluctuating divergence (F2); a "never louder" output
+  fallback only if needed (F3). **Out of scope:** reference slips in
+  general (M12-09), re-lock thresholds, `PARTITIONS`, `MU`.
+- **Acceptance criteria:** The plan's measurement protocol. On the
+  2026-11-20 and 2026-10-09 regression takes, music and energy reduction
+  medians are within 1.2 dB of the current code and the clean-louder share
+  is not higher. At every transition in the clip and the synthetic cases,
+  clean-louder seconds and peak excess are lower than the current code
+  (reported; no target value). Gate (a)'s harness and the 2026-11-20
+  session replay reproduce. A `bench_headcount.py --fallback --cancel` row
+  is within run-to-run variance of gate (c). New tests fail on the current
+  code first. Then the D3 live check covers the fix before any
+  cancellation-by-default decision.
+- **Effort:** M
+
 ---
 
 ## M9 — Stage-ready: the live-performance demo
