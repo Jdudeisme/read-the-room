@@ -192,7 +192,7 @@ two loud → quiet changes (a genre pick from Hip-Hop to Classical or Jazz).
 - The 2026-07-15 headcount replay is untouched (the raw path doesn't use
   the canceller); confirmed by running it.
 
-## Step 1 result and amendment, 2026-12-11 (for the founder's decision)
+## Step 1 result and amendment, 2026-12-11 (revised step 2 approved by the founder, 2026-12-11)
 
 Step 1 ran (FIELD-NOTES 2026-12-11, offline). **The leading hypothesis is
 ruled out**: the summed-partition measure stayed ~1, and normalising by it
@@ -205,8 +205,8 @@ at ~100× normal, the filter inflates 15–150×, and the output is up to
 25 dB louder than the input when the music returns. Exact silence is safe.
 Slips are secondary. Freezing adaptation for long goes stale under talk.
 
-**Proposed revision of step 2** (needs the founder's approval before any
-diff):
+**Revision of step 2, approved by the founder 2026-12-11.** The diff still
+comes back for review:
 - **F1 (revised): floor the normaliser at a fraction κ of the long-term
   reference power** (per bin, smoothed over seconds), in place of the
   summed-partition normalisation. It doesn't change behaviour when the
