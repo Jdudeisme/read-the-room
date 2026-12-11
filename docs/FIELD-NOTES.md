@@ -196,6 +196,69 @@ whether 11-21's clean-louder frames cluster at track changes. Then the
 founder's decision on the M12-09 fix proposal; `cancel-on-by-default`
 stays parked until then.
 
+**Addendum, same night (offline, Claude): the R4 check against 11-21.**
+- **11-21's frames were never saved.** They were read from the websocket
+  and summarised (FIELD-NOTES 2026-11-21), so the frame-by-frame check
+  ("do the clean-louder frames cluster at track changes?") can't be run.
+  The surviving 11-21 data are the summary tables, the shell-log counts and
+  `data/overrides/2026-11-21.jsonl` (6 records, each with a state
+  snapshot).
+- **Same canceller code.** `src/sensing/aec.py` is unchanged between the
+  11-21 build (`cancel-on-by-default` @ `4a1903b`, which already contains
+  M12-08 `dbcd33e`) and tonight's `main`. `audio.py` gained only the
+  M12-09 diagnostics (energy sums per block, the report, the clip); the
+  engine lost only the branch's fall-back-on-reference-failure. **Code is
+  not the difference.**
+- **Track changes can't account for 11-21's 31 %.** Tonight, frames
+  arrive at 0.50 / s (11-21: 299 frames in 01:30–01:40, the same rate). Of
+  tonight's 586 music frames on the laptop, 26 (4.4 %) were clean louder.
+  12 of those fall within 20 s after a track change (12 / 57 near a change,
+  14 / 529 elsewhere). 11-21's 01:30–01:40 window held at most three track
+  changes (*Red Button* → *Who Told You* at 01:32:33, then *On BS*).
+  Even if **every** frame within 20 s after each one were clean louder,
+  that is ≤ 60 s of 600 s, **≤ 10 %**, against the 31 % observed; at
+  tonight's near-change rate, ~2 %. The effect did exist on 11-21: the two
+  override snapshots at the 01:29:41 / 01:29:48 change (*Dai Dai* ending,
+  then the Hip-Hop pick) read clean **14.4 dB** and **6.9 dB** louder than
+  raw. It is ruled out as the main cause.
+- **The dropout rate doesn't separate the nights either.** Tonight: 35
+  "data discontinuity" warnings after the music reached the laptop
+  (22:44:10–23:04:05), **1.8 / min**. 11-21: ~60 in 01:21–01:47,
+  **~2.3 / min**, in bursts of up to 6. The rates are similar.
+- **What a burst costs, seen in tonight's log.** At 22:58:50–22:59:14 a
+  burst of **12** warnings in ~25 s moved the lag −2092 → −3571 → −5139 →
+  −5446 samples (**~210 ms** in all) through two resets and a shift.
+  Reduction was −0.4 to +0.7 dB for ~30 s, and frames 22:59:04–14 were
+  clean louder; it recovered by 22:59:30 (5.2 dB). The other clean-louder
+  runs: first lock (22:46:20–22), the pre-pick skips (22:47:40–56), a
+  quiet passage (22:50:52–51:06), and the change to *It's Only A Paper
+  Moon* (23:01:16–22). Each lasted ≤ ~20 s.
+- **The lost-audio estimate misses these slips.** The warnings come from
+  the loopback (`soundcard`; the mic is on `sounddevice`). Yet during the
+  22:59 burst the live reports read `lost=-85 ms` and `lost=-111 ms`: the
+  deficit *fell* by ~200 ms while the lag moved ~210 ms. So `lost=` (from
+  `ReferenceSource.deficit_frames`) doesn't measure what a burst does to
+  alignment; the **lag change** does. R3's `lost=+N ms` criterion therefore
+  under-counts slips. The clip's offline lag timeline, and the live lag
+  history, are the measures to trust. Why the deficit moves the wrong way
+  (a catch-up delivery after the overflow, or the estimate itself) is not
+  established.
+
+**Where this leaves 11-21.** Song changes, the code and the dropout rate
+are all ruled out or don't separate the nights. Tonight every slip
+recovered within ~10–30 s. 11-21 spent a third of its frames clean louder,
+so something there kept the canceller misaligned or slow to recover for
+minutes. The surviving data can't say what: 11-21 logged no canceller
+state. Remaining differences: 5 people vs 4; two launches, with ~35
+warnings in the first launch's ~3 min while the models loaded; burst
+structure (unknown beyond "up to 6"). The nearest observed instance is
+2026-11-23's ~90 s of negative reduction after first lock, with the filter
+carried through three "shift" re-locks. **11-21 is not attributable from
+what survives.** The open question for M12-09 becomes **recovery**: does a
+slip ever fail to recover within ~30 s? Every future live run with
+cancellation on now logs the canceller state every 10 s, so the next long
+session can answer it from the log alone, without a clip.
+
 ## 2026-11-23 (late afternoon, live, founder alone) — M9-07 focused re-check: every pushed track played next; the next-up line hid a pushed track behind a newer pick (fixed)
 
 **What this was.** The re-check in `docs/LIVE-SESSION-M9-07-RECHECK.md`,
