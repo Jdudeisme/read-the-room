@@ -191,3 +191,31 @@ two loud → quiet changes (a genre pick from Hip-Hop to Classical or Jazz).
   entry.
 - The 2026-07-15 headcount replay is untouched (the raw path doesn't use
   the canceller); confirmed by running it.
+
+## Step 1 result and amendment, 2026-12-11 (for the founder's decision)
+
+Step 1 ran (FIELD-NOTES 2026-12-11, offline). **The leading hypothesis is
+ruled out**: the summed-partition measure stayed ~1, and normalising by it
+(F1's first half) helped in no case and destabilised the clip (254
+rollbacks). **The confirmed mechanism:** when the reference goes quiet but
+not silent (a soft opening, a fade, a quiet passage, or quiet material
+that starves some bins), `_pxx` falls ~37 dB. The coherence gate closes by
+only ~13–17 dB, and `reg` falls with `_pxx`. So under talk the step runs
+at ~100× normal, the filter inflates 15–150×, and the output is up to
+25 dB louder than the input when the music returns. Exact silence is safe.
+Slips are secondary. Freezing adaptation for long goes stale under talk.
+
+**Proposed revision of step 2** (needs the founder's approval before any
+diff):
+- **F1 (revised): floor the normaliser at a fraction κ of the long-term
+  reference power** (per bin, smoothed over seconds), in place of the
+  summed-partition normalisation. It doesn't change behaviour when the
+  music is steady, and it caps the step when the reference collapses. κ
+  and the long-term time constant are new constants. Each is chosen by a
+  sweep on the measurement protocol's sets: e.g. κ ∈ {0.01, 0.03, 0.1, 0.3}
+  and τ ∈ {2, 5, 10} s, with the pass rule unchanged. The provenance goes
+  at the definition.
+- **F2** judged afterwards, on the milder residual (the quiet passage's
+  guard never fired).
+- **F3** unchanged, in reserve.
+- The synthetic `nearsilent` and `step-hp` cases join the transitions set.
