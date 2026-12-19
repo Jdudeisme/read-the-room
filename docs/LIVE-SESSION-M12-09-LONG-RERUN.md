@@ -85,9 +85,11 @@ here.
    `scripts/record_frames.py --help` runs.
 5. The log and frame names below are **not already taken** in
    `data/sessions/`. A redirect overwrites.
-6. Claude fills in `<DATE>` below, and gives the founder the commands in
-   chat too (readable from a phone; the laptop text isn't readable at
-   1.5 m, FIELD-NOTES 2026-11-23).
+6. Claude fills in `<DATE>` below, and gives the founder the filled-in
+   commands in the Claude Code chat on the laptop, ready to copy and paste
+   into the PowerShell windows (founder, 2026-12-19: easier than a phone).
+   The founder runs them at the laptop, so the 1.5 m reading distance
+   (FIELD-NOTES 2026-11-23) doesn't apply to them.
 
 ## C. Conditions (founder; note them, don't force them)
 
