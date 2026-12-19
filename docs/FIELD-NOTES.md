@@ -5,6 +5,199 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-18 (night, live, 4 people) — M12-09 long run: a quiet-song blow-up held the canceller wrong for 22 minutes, with no slip, and only a reference slip ended it; coverage 268 of 270
+
+**What this was.** The run sheet `docs/LIVE-SESSION-M12-09-LONG.md`
+(approved 2026-12-11), on `main` @ `2f7ef2a`. Preflight B (Claude): clean
+tree matching `origin/main`; 457 tests pass; `audio.py` has
+`DIAG_REF_DELAY_S`; nothing on :8000 and no dashboard process; `.env` has
+no `RTR_PLAYBACK_REFERENCE_*` / `_CANCEL_*` / `RTR_DEBUG_*` lines and no
+rescue flag; `python -m dashboard` imports; `record_frames.py --help` runs;
+no log or frame name for the date was taken. **The founder started and
+stopped everything** in their own PowerShell windows, with reference on,
+cancellation on and `RTR_DEBUG_CANCEL_CLIP_S=0` (no audio saved). Claude
+confirmed by process creation time and command line that the process on
+:8000 was the one just started, each time (FIELD-NOTES 2026-09-06). Claude
+started nothing. Note: `main` did **not** yet carry the M12-10 step 2 floor
+fix (approved 2026-12-11, not built), so this is the canceller of 12-10.
+
+**Conditions.**
+
+| setting | value |
+|---|---|
+| Room / spot | founder's apartment (spot not otherwise noted) |
+| People | 4 (founder's count; initials and changes not recorded) |
+| Seating | ~1.5 m from the laptop |
+| Windows volume | 32 % (no changes reported) |
+| Mic input | **44 %** (founder, after the run). The operating condition and 12-10 were 34 %, so the mic ran ~10 points hotter than on 12-10. Cause unknown (it was also found drifted, at 68 %, on 2026-11-20). Not a calibration change; a difference from 12-10 to keep in mind when comparing the two |
+| Dolby Atmos | on |
+| Spotify | on the laptop from ~23:01:30 (see deviation 1) |
+| Power / apps | plugged in; Google Chrome open |
+| Other sound | none reported |
+
+**Files (kept under `data/`, not committed; CLAUDE.md recording policy):**
+- `data/sessions/live-2026-12-18-m12-09-long-a.log`: launch A,
+  22:58:46–23:31:54;
+- `data/sessions/live-2026-12-18-m12-09-long-b.log`: the failed first
+  launch B (bind error only; deviation 3);
+- `data/sessions/live-2026-12-18-m12-09-long-b2.log`: launch B2,
+  23:33:31–23:49:06;
+- `data/sessions/live-2026-12-18-m12-09-long.frames.jsonl`: 1378 state
+  frames, 22:58:56–23:49:04, with a gap 23:29:20–23:36:16 (recorder
+  stopped for the relaunch).
+
+**Events** (founder's times, checked against the logs):
+
+| time | event |
+|---|---|
+| 22:58:46 | launch A; Spotify playing, but on the Amazon device (`…_amzn_2`), so the reference read `silent` |
+| ~23:01:30 | founder moved Spotify to the laptop; first music report 23:01:34 |
+| 23:02:44 | first lock (lag 2103) |
+| 23:07:03 | **RTR's own pick crossed into Mozart, Piano Concerto No. 23, II. Adagio** (cell `('solo','low','mid')`); reference −27 dBFS |
+| ~23:08:30 | founder and guests heard the music "stop by itself"; nobody touched Spotify. Spotify reported playing throughout and the reference read −19 to −15 dBFS: almost certainly the Adagio's soft solo-piano passage lost under talk at 32 %, not a stop |
+| 23:09:13 | genre pick, Hip-Hop / mid (override written 23:09:13, `play` 23:09:14) |
+| 23:19:05 | **accidental** "good call" annotation (founder); to be excluded from any rate, the line is not edited |
+| 23:19:10 | genre pick, Hip-Hop / mid (the sheet asked for another genre here) |
+| ~23:22 | founder closed the windows, but launch A and the recorder kept running (deviation 3) |
+| 23:29:33 | launch B failed: `[Errno 10048]` on :8000, held by launch A |
+| 23:31:54 | launch A actually stopped (`Ctrl+C`) |
+| 23:33:31 | launch B2, music playing; first music report 23:33:44, first lock 23:33:54 (lag 398) |
+| 23:36:16 | recorder restarted |
+| 23:43:03 | genre pick, Hip-Hop / mid |
+| 23:49:06 | stop (`^C` in the B2 log). The founder reported 23:59; both files end at 23:49:06 |
+
+**Deviations.**
+1. *Spotify on the wrong device at launch A*, as on 12-10. The first 15
+   reports are `silent` and outside the measure. Launch B2 is the clean
+   "music already playing at launch" case.
+2. *Short run.* ~49 minutes of the 60 planned (33 + 15.5), because of the
+   relaunch trouble and an early stop.
+3. *The relaunch.* Closing the PowerShell windows at ~23:22 did not stop
+   `cmd /c … python -m dashboard` or the recorder. The first launch B then
+   failed to bind and the browser kept showing launch A. Launch B2 used a
+   new log name, so nothing was overwritten. **Lesson for run sheets:** the
+   relaunch step needs a Claude check that :8000 is free and no dashboard
+   process is left before the new launch, and `Ctrl+C`, not closing the
+   window, as the stop.
+
+**The pre-registered reading (section G).** Definitions as in the sheet:
+a bad report is a music report that is not locked or ≤ 0.5 dB; an
+unrecovered run is ≥ 6 consecutive bad reports outside a first-lock window.
+
+| | launch A | launch B2 | 12-10 (same rules, for comparison) |
+|---|---|---|---|
+| music reports outside first-lock window | 176 | 92 | 109 |
+| bad reports | 154 (88 %) | 41 (45 %) | 9 (8 %) |
+| first lock | 70 s | 10 s | 110 s |
+| longest bad run | **131 (21 min 50 s)** | 8 (80 s) | 2 |
+| unrecovered runs | 3: 23:05:34 (7, median 0.3 dB); **23:08:34–23:30:14 (131, median −15.3 dB, min −30.6)**; 23:30:54–23:31:54 (7, median −6.4, still running at stop) | 1: 23:37:24–23:38:34 (8, median −0.2 dB) | 0 |
+| slip episodes (excl. first lock) | 2 (resets at 23:27:44, 23:28:14) | 5 (shifts and one reset; recovery 0–20 s each) | 7 |
+| reports ≤ −10 dB | 116 | 2 | 2 |
+| median reduction, good reports only | 1.1 dB | 1.4 dB | 3.7 dB |
+
+- **Coverage: 268 music reports outside first-lock windows (rule: ≥ 270),
+  7 slip episodes (rule: ≥ 5).** Short by 2 reports (20 s), because the
+  run stopped at 23:49.
+- **Unrecovered runs: 4**, one of them 22 minutes long. Every first lock
+  ≤ 180 s.
+- **Fallback:** none (`playback cancellation off` never logged); no crash.
+
+**Reading: inconclusive by the letter of section G (coverage 268 < 270),
+with L2 evidence in hand.** The sheet says "Conclusive only with ≥ 270
+music reports"; the thresholds are pre-registered and are not moved here.
+The coverage rule exists so that a short, quiet run can't pass as L1; this
+run instead observed what L2 describes, at ten times the 60 s threshold.
+**Founder's decision (2026-12-19): inconclusive.** The run wasn't executed
+as specified (short, a messy relaunch, Spotify on the wrong device, the
+mic at 44 %), so the long run is to be **run again**. This session's data
+is kept as evidence, and its 22-minute failure stands as an observation.
+L1 is not available, and `cancel-on-by-default` stays parked.
+
+**The 22-minute failure, in detail.**
+- **Trigger: a loud → quiet song change under talk.** At 23:07:03 RTR's
+  own next-up, a Mozart Adagio, crossed the boundary; that report read
+  **−24.0 dB** at reference −27.3 dBFS, coherence 0.04. Four of the next
+  seven reports were negative, and from 23:08:34 every report was. This is
+  the M12-10 mechanism (FIELD-NOTES 2026-12-11: a near-silent reference
+  under talk inflates the filter).
+- **It did not recover.** For 22 minutes the canceller stayed `locked` at
+  the same lag (2103), with no re-lock, reset or resync. The reduction got
+  *worse*, not better: −11 to −20 dB through 23:20, then −25 to −30 dB
+  from 23:21:34, while the music was loud (reference −7 to −12 dBFS) and
+  coherence was often high (0.6–0.89). Two genre picks (23:09, 23:19) and
+  several song changes didn't clear it.
+- **No reference dropout during it.** The log's 41 "data discontinuity"
+  warnings fall at 23:01 (6, the device switch), then **none between
+  23:08:34 and 23:27:10**. The failure was neither started nor sustained by
+  a slip.
+- **A slip ended it.** A burst of 25 discontinuity warnings at
+  23:27:10–23:27:26 moved the reference (`lost=−156 ms`); the canceller
+  reset at 23:27:44 (lag −617), 23:28:14 (−6) and 23:28:24 (−364), and the
+  reduction climbed back over ~2 minutes: −13.3, −0.9 … −11 … −1.4, then
+  +2.9 dB at 23:30:24. It went negative again from 23:30:54 (−6, then −22
+  dB at 23:31:44) and was still bad when launch A stopped.
+- **Frames agree.** Raw − clean median per 10 minutes: 23:00 0.0 dB (30 %
+  clean louder); **23:10 −14.3 dB (100 % clean louder); 23:20 −17.0 dB
+  (100 %)**; 23:30 0.3 dB (31 %); 23:40 0.9 dB (16 %). 11-21's medians were
+  0.1 and 0.5 dB with 31 % clean louder; this run's 23:10–23:30 is far
+  worse than anything 11-21 recorded.
+
+**Launch B2.** Locked in 10 s with music playing (the condition 11-21 had
+and the sheet wanted measured). Song changes at 23:37:24 and 23:39:54 each
+gave one deep report (−26.9, −21.9 dB) followed by 60–80 s of ~0 dB with
+coherence near zero; the first of these is B2's one unrecovered run, which
+ended at a lag shift (23:38:54). The lag wandered across ~1200 samples
+(398 → 558 → 1027 → 534 → 990 → 1559 → 1174 → 540) in 15 minutes; launch A
+held 2103 for 25 minutes, and 12-10 sat at −2008 to −5446. 33 discontinuity
+warnings in 15.5 min (2.1 / min; bursts at 23:33:34, 23:39:44, 23:43:06),
+against A's 1.3 / min and 12-10's 1.7 / min.
+
+**Headcount (M12-07 evidence).** With 4 people talking: `solo` 77 % of
+frames, `pair` 17 %, `3` 5 %. RTR's cells were `solo` or `pair` for almost
+every pick, and it queued low-energy jazz and two slow Mozart movements
+(K. 488 II, then K. 622 II at 23:41:43). **The undercount and the
+canceller failure feed each other**: the undercount picks quiet tracks,
+the quiet tracks trigger the blow-up, and the blown-up clean stream is
+what headcount then listens to.
+
+**Reported, not decided on.**
+- **Differences from 12-10**, any of which could contribute to the 88 % /
+  45 % vs 8 % bad-report gap; none is attributed: mic input 44 % vs 34 %;
+  plugged in (Chrome open) vs on battery with a few apps; RTR's own quiet
+  jazz and classical picks vs 12-10's founder-driven picks and skips.
+- `lost=` read −156 ms at the 23:27 burst, and summed to −99 ms (A) and
+  −50 ms (B2): it still runs negative through bursts, as on 12-10.
+- Song-change transients: every loud → quiet change logged (23:07:03,
+  23:37:24, 23:39:54) gave a ≤ −20 dB report.
+- The dashboard's playback cache showed the Amazon device for a while after
+  the switch in Claude's first spot check; the recorded frames show the
+  laptop from 23:01:34, so that was a stale frame read, not a playback bug.
+
+**What it means.**
+1. **M12-10's blow-up does not wear off.** Step 1 (offline) measured
+   10–20 s transients on the 12-10 clip; live tonight one lasted 22 minutes
+   and deepened. The filter's divergence guard never fired. M12-10 step 2
+   (floor the step normaliser) is now the first thing to build, and its
+   acceptance should include **persistence**: a long loud → quiet case under
+   talk, not just the transient's peak.
+2. **This is a credible mechanism for 2026-11-21** (minutes of clean-louder
+   frames with no attributable cause): an inflated filter that holds until
+   a slip happens to reset it. Still unproven for 11-21, whose frames were
+   never saved.
+3. **Slips are not the problem M12-09 assumed; tonight one was the only
+   cure.** A recovery mechanism that doesn't depend on a lucky slip (e.g.
+   resetting a filter whose output stays louder than its input) is a
+   candidate for the fix proposal, on top of step 2.
+4. **The music RTR picks matters to the canceller.** Quiet classical and
+   sparse jazz are exactly the material that breaks it, and the headcount
+   undercount steers RTR towards them.
+
+**Next.** Re-run the long run (founder, 2026-12-19). M12-10 step 2
+(approved 2026-12-11) has **not been built**: no branch or commit exists,
+and `aec.py` on `main` has no long-term floor. Whether the re-run comes
+before or after step 2 is the founder's call. `cancel-on-by-default` stays
+parked; M9-08 is still open.
+
 ## 2026-12-11 (offline) — M12-10 step 1: the canceller blows up on a near-silent reference under talk; the plan's partition hypothesis is ruled out
 
 **What this was.** Step 1 of `docs/M12-10-PLAN.md` (approved 2026-12-11):

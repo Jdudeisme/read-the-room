@@ -729,6 +729,18 @@ with their measurements.
 > including a 12-warning burst that moved the lag ~210 ms. The `lost=` estimate read *negative* through that
 > burst, so it under-counts slips; the lag change is the measure. Open question: does a slip ever fail to
 > recover within ~30 s? The 10 s canceller log lines answer that from any long cancellation-on session.
+>
+> **2026-12-18 long run (FIELD-NOTES 2026-12-18), run sheet `docs/LIVE-SESSION-M12-09-LONG.md`:
+> inconclusive (founder, 2026-12-19): coverage 268 of 270 music reports, and the run wasn't executed as
+> specified; data kept, long run to be repeated.** 4 people at ~1.5 m, 32 %, mic input 44 % (12-10: 34 %), Atmos on,
+> plugged in, cancellation on.
+> **One unrecovered run lasted 22 minutes** (23:08:34–23:30:14, median −15.3 dB, min −30.6; frames 100 % clean
+> louder over 23:10–23:30). It began after RTR's own pick crossed into a quiet Mozart Adagio (−24 dB on that
+> report: the M12-10 mechanism), held at one lag with **no slip, re-lock or dropout** for 19 minutes, and deepened
+> while the music was loud. It ended only when a 25-warning dropout burst forced three resets. Three more runs
+> (70, 70, 80 s); first locks 70 s and 10 s; bad reports 88 % (launch A) and 45 % (B2) against 8 % on 12-10.
+> Slips are not what keeps the canceller wrong; tonight a slip was the only thing that fixed it. A persistent
+> inflated filter is a credible, unproven mechanism for 11-21. `cancel-on-by-default` stays parked.
 
 - **Problem:** In the live dashboard (`CleanSource` on the real mic and the
   WASAPI loopback), the clean stream was only 0.1–0.5 dB quieter than raw
@@ -774,6 +786,13 @@ with their measurements.
 > and `reg` has no floor, so the step runs at ~100× normal and the filter inflates 15–150× (+25 dB on the
 > music's return). Exact silence is safe; slips are secondary. Proposed step 2: floor the normaliser at a
 > fraction of the long-term reference power (plan amendment), approved by the founder 2026-12-11.
+>
+> **Live persistence, 2026-12-18 (FIELD-NOTES 2026-12-18, M12-09 long run): the blow-up does not wear off.** After
+> a loud → quiet change under talk (RTR's own pick of a Mozart Adagio), the live canceller stayed locked at one lag
+> with its output 11–30 dB louder than its input for 22 minutes, without a slip, and recovered only when a dropout
+> burst reset it. Proposed (needs the founder's approval as a plan amendment): check step 2 against persistence (a
+> long quiet stretch under talk), not only the transient's peak; this session has no clip, so that check would be
+> offline-synthetic or a new clip session.
 
 - **Problem:** For ~10–20 s after some song changes, the canceller's output
   is far louder than its input. On 2026-12-10 the live log read **−14.6 dB**
