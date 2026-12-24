@@ -93,8 +93,9 @@ are already tracked.
 - **Undercounting beats phantom crowds.** Very similar voices merging is the
   accepted trade. Don't lower the cluster threshold to "catch" them.
 - **Stale emotion readings re-feed the V/A EMAs every tick.** That's the
-  smoothing design, not a bug. (The *correction context* aspect is tracked as
-  ROADMAP M8-03 — don't fix it ad hoc.)
+  smoothing design, not a bug. (Each reading is corrected with the playback
+  context captured when it first appeared, not the current tick's: M8-03,
+  `src/sensing/music_aware.py`.)
 - **Spotify's queue is append-only**; the controller deliberately holds the
   next-up selection locally and pushes only inside the boundary window. Don't
   push eagerly, don't try to "replace" a queued track.
@@ -106,18 +107,18 @@ are already tracked.
 - **The mapper does all time arithmetic on `state.timestamp` (wall clock)** so
   behavior replays exactly from a recorded stream. Don't switch it to
   monotonic. Staleness internals use monotonic. Keep the two clocks straight.
-- **`pause()` swallowing 403** is a known-imperfect tracked item (M8-08);
-  either implement that item as specced or leave it.
+- **`pause()` swallows a 403 whose reason is `ALREADY_PAUSED` or missing** and
+  raises on every other reason (M8-08). The missing-reason case is ambiguous
+  and stays permissive, so a mid-demo pause against an already-paused player
+  doesn't raise.
 
 ## Sequencing constraints (check before touching code)
 
-- **`src/sensing/engine.py` is under a soft freeze**: its M6 orchestration
-  (`_tick`/`_bank_evidence`/`_correct`) has no direct tests. Until ROADMAP
-  M8-01/M8-02 (collaborator extraction + `tests/test_engine.py`) are merged, do
-  not modify engine.py beyond what those items themselves specify.
-- **Do not push to an in-flight milestone branch** (e.g.
-  `milestone-7-stable-middle` while its gate is open). New work branches from
-  `main` after the milestone merges.
+- **Engine orchestration is covered offline by `tests/test_engine.py`** (M8-02).
+  The M6 banking and correction live in `src/sensing/music_aware.py` (M8-01),
+  not in `src/sensing/engine.py`.
+- **Do not push to an in-flight milestone branch** (one whose gate is still
+  open). New work branches from `main` after the milestone merges.
 - Refactors touching the engine path must show the **benchmark regression row**
   (`python scripts/bench_headcount.py --fallback` on the **reference machine**,
   within run-to-run variance of the last reference-machine README row — not the
@@ -129,7 +130,7 @@ are already tracked.
 
 ## Tests
 
-- The suite is **offline and fast** (~4 s, no models, no network). Keep it
+- The suite is **offline and fast** (seconds, no models, no network). Keep it
   that way: no test may download a model, open a mic, or hit Spotify. Mock at
   the seams — for Spotify, at the **transport** (`httpx.MockTransport`), not
   the provider class.
@@ -193,11 +194,13 @@ are already tracked.
 - **Per-machine calibration is not doctrine until measured twice.** This
   machine's `.env` carries recalibrated dominance knots
   (`RTR_MUSIC_DOMINANCE_LO=0.022`, `_HI=0.050`) that make the M6 pull estimator
-  work here at all — but they are **PROVISIONAL**: fitted to one track, with
-  three speech-only controls disagreeing at the tail (FIELD-NOTES 2026-09-06).
-  Do not promote them to `config.py` defaults until the ladder is re-run across
-  ≥2 tracks and ≥3 speech-only controls. The Mac-measured defaults in
-  `config.py` stay untouched meanwhile.
+  work here at all — but they are **PROVISIONAL**: fitted to one track. The
+  ladder re-run on 2026-10-09 (FIELD-NOTES, evening entry) came out **outcome
+  C: change no knots**. On this mic the high-band share can't separate speech
+  from speech over music, so do not retune the knots or promote them to
+  `config.py` defaults. While playback cancellation runs, reference-based
+  dominance replaces them (M12-06); they apply only when it is off. The
+  Mac-measured defaults in `config.py` stay untouched.
 - Scripts that replay engine behavior must source constants consistently with
   the session being replayed. The retired Mac's `.env` (which ran the
   2026-07-15 gate) set `RTR_HEADCOUNT_MIN_INTERVAL_S=4.0`, while the
