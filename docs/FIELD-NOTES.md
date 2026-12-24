@@ -5,6 +5,78 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-24 (offline, M13-03) — pauses in the window pull valence and arousal down on every no-music take; speech-only input doesn't pass the rule set in advance, so the input stays
+
+**What this was.** The measurement M13-03 asks for: `scripts/layer_review_survey.py
+pauses` on all 18 no-music recordings from JPad and the 07-15 voice memo.
+Offline, nothing under `src/` changed. Up to 40 non-overlapping 5 s windows a
+take, each read as shipped and with only its certified speech (raw mic, 0.5
+threshold, the engine's 20 % gate). 10-26 S-C1 stops at 178 s, before its chime.
+Results are raw model output, before the EMAs. The six 09-06 recordings were
+left out of the first run by mistake and added after its result was seen; both
+sets are below, and the outcome is the same.
+
+"Slope" is the shift for a window that would be all pause; a window that is
+10 % paused moves by a tenth of it. V = valence, A = arousal.
+
+| take | windows | paused share (median) | V slope (se) | A slope (se) | room tone added: V | extra joins: V | V scatter (sd), shipped / speech only |
+|---|---|---|---|---|---|---|---|
+| 09-06, centre of room | 17 | 0.06 | −0.37 (0.19) | −0.33 (0.11) | −0.16 | +0.03 | 0.266 / 0.291 |
+| 09-06, wall and corner | 17 | 0.10 | −0.02 (0.15) | −0.12 (0.07) | −0.13 | +0.10 | 0.293 / 0.269 |
+| 09-06, centre, still | 17 | 0.06 | −0.45 (0.13) | −0.26 (0.11) | −0.09 | −0.04 | 0.186 / 0.186 |
+| 09-06, natural speech | 17 | 0.09 | −0.32 (0.15) | −0.26 (0.04) | −0.15 | +0.01 | 0.275 / 0.301 |
+| 09-06, beside the dashboard | 18 | 0.06 | −0.47 (0.14) | −0.46 (0.08) | −0.10 | +0.02 | 0.303 / 0.294 |
+| 09-06, natural, 4 min | 40 | 0.16 | −0.32 (0.05) | −0.39 (0.03) | −0.15 | +0.07 | 0.345 / 0.345 |
+| 10-09 C1, reading | 35 | 0.14 | −0.55 (0.05) | −0.39 (0.04) | −0.13 | +0.15 | 0.150 / 0.171 |
+| 10-09 C2, far | 35 | 0.17 | −0.62 (0.10) | −0.54 (0.06) | −0.10 | −0.04 | 0.181 / 0.207 |
+| 10-09 C3, animated | 36 | 0.06 | −0.52 (0.20) | −0.32 (0.06) | +0.16 | +0.15 | 0.421 / 0.436 |
+| 10-09 C4, reading | 35 | 0.10 | −0.59 (0.07) | −0.52 (0.05) | −0.09 | +0.12 | 0.148 / 0.156 |
+| 10-26 S-C1 (to 178 s) | 30 | 0.13 | −0.42 (0.03) | −0.34 (0.04) | −0.22 | +0.08 | 0.166 / 0.139 |
+| 10-26 S-C1b-far | 40 | 0.12 | −0.40 (0.05) | −0.32 (0.04) | −0.15 | −0.04 | 0.138 / 0.146 |
+| 10-26 S-C1b | 40 | 0.10 | −0.38 (0.05) | −0.39 (0.04) | −0.10 | −0.03 | 0.138 / 0.138 |
+| 10-26 S-C2 | 39 | 0.11 | −0.49 (0.04) | −0.41 (0.04) | −0.18 | −0.05 | 0.106 / 0.105 |
+| 11-20 S-C1 | 39 | 0.15 | −0.60 (0.03) | −0.42 (0.03) | −0.23 | +0.08 | 0.189 / 0.202 |
+| 11-20 S-C2 | 39 | 0.15 | −0.39 (0.05) | −0.42 (0.03) | −0.13 | +0.11 | 0.180 / 0.190 |
+| 11-20 G-C1, 4 people | 39 | 0.08 | −0.46 (0.09) | −0.34 (0.06) | −0.21 | −0.09 | 0.322 / 0.331 |
+| 11-20 G-C2, 4 people | 40 | 0.13 | −0.31 (0.07) | −0.33 (0.04) | −0.14 | +0.04 | 0.245 / 0.235 |
+| 07-15 voice memo | 40 | 0.19 | −0.24 (0.07) | −0.16 (0.05) | −0.09 | −0.07 | 0.324 / 0.319 |
+
+**Against the rule** (written into the script before the first run):
+
+| | needed | all 19 | first 13 | |
+|---|---|---|---|---|
+| 1 | mean V slope more than 2 se from zero | −0.417 (se 0.033), negative on 19 of 19 | −0.460 (0.033), 13 of 13 | holds |
+| 2 | room tone moves V more than joins and length do | −0.125 against +0.031 and +0.034 | −0.123 against +0.031 and +0.037 | holds |
+| 3 | speech-only V scatters no more than shipped | 0.0044 **more** (se 0.0035) | 0.0051 more (0.0038) | **fails** |
+
+**So M13-03 gets no change plan and the input stays as it is.** Part 3 fails by
+less than 2 se, and the rule made no allowance for noise. It is applied as
+written.
+
+**What it shows.**
+
+- **The pull is real, and arousal has it too** (slope −0.355, se 0.024, 19 of
+  19). Finding 5 of the review entry below, on three takes, saw a clear effect
+  on one. This larger, paired measurement replaces that reading.
+- **It is small at the pauses these takes have.** Mean shift −0.048 V and
+  −0.044 A, against a window-to-window scatter of 0.11–0.42 in V. About 13 % of
+  raw windows land in another ±0.25 band on V, and 10 % on A.
+- **Speech-only isn't clean either.** Extra joins alone moved V by up to 0.15 on
+  a take (C3 +0.15, C1 +0.15), as much as room tone did there. They push up on
+  average, the same way as removing the pauses, so part of the slope may be the
+  joins and not the pauses.
+- On C3 room tone moved V **up** (+0.16) while the slope is negative, so the pull
+  is not one fixed offset that could be subtracted.
+
+**What this doesn't show.** Which input is right: there are no mood labels here.
+And nothing over music: in the live logs the emotion confidence, which is the
+speech share when no music correction applies, has a median of 0.60–0.78 and a
+10th percentile as low as 0.28. Those windows are paused more than these takes,
+and what fills their pauses is what the canceller leaves, not room tone.
+
+**What would reopen it:** takes with known mood, so the two inputs can be scored
+and not only compared.
+
 ## 2026-12-24 (offline) — RoomState layer review: in the 12-10 group session most `solo` readings are the estimator's fallback, at high confidence; the activity term reads noise and talk alike; non-speech in the window can move valence
 
 **What this was.** A review of the headcount, emotion and energy layers, and of

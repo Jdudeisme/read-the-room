@@ -888,6 +888,10 @@ M13-02's measurement is in.
 
 ### M13-03 — Emotion on certified speech only — REQUIRES-REVIEW
 
+> **Measured 2026-12-24 (FIELD-NOTES, M13-03 entry).** Pauses pull valence and arousal down on 19 of 19 takes, but
+> speech-only input fails the third part of the rule set in advance (it scatters slightly more). By the rule: no change
+> plan, the input stays. Awaiting the founder's ruling to close.
+
 - **Problem:** The model mean-pools the whole 5 s window, pauses included. Room
   tone added to the same speech moved valence by −0.14 on one take (clear of its
   spread), −0.16 on another (not clear) and +0.04 on a third.

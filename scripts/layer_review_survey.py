@@ -6,6 +6,7 @@ headcount, emotion and energy publish. Reads recordings and logs under `data/`
     python scripts/layer_review_survey.py distance STEM [--music] [--start S --dur S] [--profile]
     python scripts/layer_review_survey.py buffer STEM [--dedup]
     python scripts/layer_review_survey.py emotion STEM
+    python scripts/layer_review_survey.py pauses STEM[:END_S] ...   (M13-03)
     python scripts/layer_review_survey.py activity STEM ...
     python scripts/layer_review_survey.py mapper data/sessions/X.frames.jsonl ...
 
@@ -27,6 +28,16 @@ threads each).
 - **emotion**: the model on the shipped 5 s window, on its certified speech
   only, and on 2.5 s of speech with and without 2.5 s of the take's own
   non-speech in front.
+- **pauses** (M13-03): how much V/A depends on the pauses in the window. Up to
+  40 non-overlapping 5 s windows a take, each read as shipped and with only its
+  certified speech. The two inputs are identical when nothing is paused, so the
+  difference is fitted as slope x paused share, through the origin. Controls on
+  8 passages: room tone added, the same speech with extra joins, and half the
+  length. RULE, fixed 2026-12-24 before the first run: M13-03 gets a change plan
+  only if (1) the mean of the takes' valence slopes is more than 2 standard
+  errors from zero, (2) the mean valence shift from room tone is larger than
+  from joins and from length, and (3) speech-only valence does not scatter more
+  within a take than shipped, on the mean over takes. Otherwise the input stays.
 - **activity**: `dsp.analyze` onset density on takes, and on white noise.
 - **mapper**: recorded frames through the shipped Mapper: how long the
   standing recommendation sits in another rulebook cell, and what-if every
@@ -93,6 +104,24 @@ def unique_frames(path) -> list[dict]:
         if "loudness_dbfs" in d:
             out[d["timestamp"]] = d
     return [out[t] for t in sorted(out)]
+
+
+def slope_through_origin(x, y) -> tuple[float, float]:
+    """(slope, standard error) of y = slope * x."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    sxx = float(x @ x)
+    b = float(x @ y) / sxx
+    r = y - b * x
+    return b, float(np.sqrt(r @ r / (x.size - 1) / sxx))
+
+
+def swap_pieces(x: np.ndarray, size: int) -> np.ndarray:
+    """The same audio with each neighbouring pair of `size` pieces swapped:
+    more joins, nothing added or removed."""
+    p = [x[i:i + size] for i in range(0, x.size, size)]
+    for i in range(0, len(p) - 1, 2):
+        p[i], p[i + 1] = p[i + 1], p[i]
+    return np.concatenate(p)
 
 
 # -- shared loaders ------------------------------------------------------------
@@ -253,6 +282,50 @@ def cmd_emotion(a) -> None:
               f"{shift[:, 0].mean():+.3f}/{shift[:, 1].mean():+.3f} (sd {shift[:, 0].std():.3f}/{shift[:, 1].std():.3f}, n=8)")
 
 
+def cmd_pauses(a) -> None:
+    from mapping.config import MappingConfig
+    from sensing.config import Config
+    from sensing.emotion import load_model
+
+    _, _, infer = load_model(Config().emotion_model, 2)
+    c = MappingConfig()
+    edges = np.array([[c.valence_low, c.valence_high], [c.arousal_low, c.arousal_high]])
+    for spec in a.stems:
+        stem, _, end = spec.partition(":")
+        x = _wav(stem)
+        if end:
+            x = x[: int(float(end) * SR)]
+        speech = np.repeat(_speech_chunks(x, 0.5), CHUNK)
+        x = x[: speech.size]
+        starts = np.arange(0, x.size - WIN + 1, WIN)
+        starts = [s for s in starts if speech[s:s + WIN].mean() >= 0.2]  # the engine's gate
+        starts = [starts[i] for i in np.unique(np.linspace(0, len(starts) - 1, 40).astype(int))]
+        paused = np.array([1 - speech[s:s + WIN].mean() for s in starts])
+        full = np.array([infer(x[s:s + WIN]) for s in starts])
+        only = np.array([infer(x[s:s + WIN][speech[s:s + WIN]]) for s in starts])
+        band = lambda r: np.stack([np.digitize(r[:, i], edges[i]) for i in (0, 1)], 1)  # noqa: E731
+        fit = [slope_through_origin(paused, (full - only)[:, i]) for i in (0, 1)]
+        said, tone, h = x[speech], x[~speech], int(2.5 * SR)
+        ctl = []
+        for s in np.linspace(0, said.size - 2 * h, 8).astype(int):
+            talk = said[s:s + h]
+            base = np.array(infer(talk))
+            ctl.append([infer(np.concatenate((tone[:h], talk))) - base if tone.size >= h else (np.nan, np.nan),
+                        infer(swap_pieces(talk, SR // 2)) - base,
+                        infer(said[s:s + 2 * h]) - base])
+        ctl = np.array(ctl)
+        print(json.dumps({
+            "take": stem, "n": len(starts), "paused": np.percentile(paused, [10, 50, 90]).round(3).tolist(),
+            "slope_v": np.round(fit[0], 4).tolist(), "slope_a": np.round(fit[1], 4).tolist(),
+            "diff": (full - only).mean(0).round(4).tolist(),
+            "median_full": np.median(full, 0).round(3).tolist(), "median_only": np.median(only, 0).round(3).tolist(),
+            "sd_full": full.std(0, ddof=1).round(4).tolist(), "sd_only": only.std(0, ddof=1).round(4).tolist(),
+            "band_changed": (band(full) != band(only)).mean(0).round(3).tolist(),
+            **{f"{k}_{m}": getattr(ctl[:, i], m)(axis=0).round(4).tolist()
+               for i, k in enumerate(("tone", "joins", "length")) for m in ("mean", "std")},
+        }), flush=True)
+
+
 def cmd_activity(a) -> None:
     from sensing import dsp
 
@@ -304,7 +377,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(required=True)
     for name, fn, multi in (("frames", cmd_frames, "paths"), ("mapper", cmd_mapper, "paths"),
-                            ("activity", cmd_activity, "stems"), ("distance", cmd_distance, None),
+                            ("activity", cmd_activity, "stems"), ("pauses", cmd_pauses, "stems"), ("distance", cmd_distance, None),
                             ("buffer", cmd_buffer, None), ("emotion", cmd_emotion, None)):
         q = sub.add_parser(name)
         q.set_defaults(fn=fn)

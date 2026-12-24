@@ -52,3 +52,17 @@ def test_unique_frames_drops_replayed_history(tmp_path):
             {"timestamp": 2, "loudness_dbfs": -1}, {"type": "recommendation", "timestamp": 3}]
     f.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
     assert [d["timestamp"] for d in survey.unique_frames(f)] == [1, 2]
+
+
+def test_slope_through_origin_recovers_a_slope_and_its_error():
+    x = np.array([0.1, 0.2, 0.4, 0.8])
+    b, se = survey.slope_through_origin(x, -0.5 * x)
+    assert abs(b + 0.5) < 1e-12 and se < 1e-9
+    _, noisy = survey.slope_through_origin(x, -0.5 * x + [0.1, -0.1, 0.1, -0.1])
+    assert noisy > 0.05
+
+
+def test_swap_pieces_keeps_the_audio_and_only_moves_it():
+    x = np.arange(10)
+    y = survey.swap_pieces(x, 2)
+    assert y.tolist() == [2, 3, 0, 1, 6, 7, 4, 5, 8, 9]
