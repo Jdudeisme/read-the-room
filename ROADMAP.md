@@ -869,7 +869,8 @@ M13-02's measurement is in.
 ### M13-02 — Is "alone or not" measurable from voice spread? — REQUIRES-REVIEW (protocol)
 
 > **Protocol approved 2026-12-24 (`docs/M13-02-PLAN.md`, founder D1–D5 as recommended).
-> Stage 1 run the same day: go, cut fixed at 0.8913 (FIELD-NOTES, M13-02 entry). Stage 2 needs new voices.** It
+> Stage 1 run the same day: go, cut fixed at 0.8913 (FIELD-NOTES, M13-02 entry). Stage 2 needs new voices: run sheet
+> `docs/LIVE-SESSION-M13-02-STAGE2.md`, on the M12-09 re-run evening (founder), sheet awaiting approval.** It
 > replaces the median below with the upper quartile: with two people, at most half the segment pairs join different voices.
 
 - **Problem:** Median pair distance between non-overlapping voice segments

@@ -18,6 +18,13 @@ wrong for 60 s or more?** It is also the live check of step 2 that its
 offline replays couldn't give (the 12-18 failure had no clip), and the
 evidence `docs/M12-10-PLAN.md` D3 asked for before step 2 merges.
 
+> **Added 2026-12-24 (founder): M13-02 stage 2 runs first, the same evening**,
+> by `docs/LIVE-SESSION-M13-02-STAGE2.md`. That part **does** record audio, with
+> its own notice; its section F says how to hand over to this sheet. Nothing here
+> changes: the build, the measures, coverage, the readings, and "no audio is
+> saved" from this sheet's start on. An optional look at the M13 build follows
+> after section H's stop.
+
 ## What changed from the first sheet
 
 | | first sheet (2026-12-18) | this re-run |

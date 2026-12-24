@@ -1,11 +1,13 @@
-"""M13-02 stage 1: does the upper quartile of voice-segment distances tell one
-person from four on the recordings that already exist? Protocol and rule:
-`docs/M13-02-PLAN.md` (founder approved D1-D5, 2026-12-24). Committed before it
-was run on any recording.
+"""M13-02: does the upper quartile of voice-segment distances tell one person
+from more than one? Protocol and rules: `docs/M13-02-PLAN.md` (founder approved
+D1-D5, 2026-12-24). Stage 1 (existing recordings) was committed before it was
+run on any of them, and fixed `CUT`. Stage 2 (new voices, `docs/
+LIVE-SESSION-M13-02-STAGE2.md`) was committed before any of them was recorded.
 
     python scripts/m13_alone_or_not.py measure TAKE ... >> OUT.jsonl
     python scripts/m13_alone_or_not.py rule OUT.jsonl
     python scripts/m13_alone_or_not.py takes          (what stage 1 covers)
+    python scripts/m13_alone_or_not.py rule2 OUT.jsonl [--leave-out ID=REASON ...]
 
 `measure` prints one JSON line per take, numbers only. Takes are independent,
 so it can run in several processes. A buffer is the last 90 s of certified
@@ -22,14 +24,29 @@ Fixed here, where the plan left it open, before any result:
 - The re-takes stand in for the gated G-MX-I32 and G-MX-I76.
 - The 12-10 clip is read on the stream the live canceller produced.
 
+Stage 2 takes are `m13s-DATE-WHO-HOW`: WHO is V1 (a guest alone), F+V1 or V1+V2
+(a pair, F the founder); HOW is nat, ani or H (natural talk over track H). A
+trailing b is a re-take and replaces the original. Fixed before recording:
+
+- A value on the cut reads "not alone".
+- Today's headcount is the shipped estimator and smoother replayed from cold on
+  the same audio (`m12_session_replay.replay_mode`), and shows the bucket with
+  the most updates. A tie counts as misread.
+- A verdict needs four guests who each have a usable nat, ani and H take, and a
+  usable pair take with and without music. Fewer is INCOMPLETE, not a fail.
+- `--leave-out` is for what the founder noted on the night (someone else talked,
+  a wrong track), given before the scores are read.
+
 Config mirrored: `Config()` defaults, equal to JPad's `.env` for all of this;
-canceller as on `main`, without M12-10 step 2. Offline; starts no capture.
+canceller without M12-10 step 2, for both stages: the cut was set on it, so
+`measure` refuses another one. Offline; starts no capture.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -56,6 +73,9 @@ NOT_ALONE = [
 ]
 REPORTED = ["live-clip-20261210-224624.clean", "m7-gate-2026-07-15", "m7-partf-2026-09-30-16k"]
 END_S = {"m12s-20261026-S-C1": 178.0}
+CUT = 0.8913  # stage 1, FIELD-NOTES 2026-12-24; never moved after it
+STAGE2_ID = re.compile(r"^m13s-(?P<date>\d{8})-(?P<who>V\d+|(?:F|V\d+)\+V\d+)-(?P<how>nat|ani|H)(?P<re>b?)$")
+MIN_GUESTS = 4
 
 
 def pair_quantiles(emb: np.ndarray) -> tuple[float, float]:
@@ -73,6 +93,41 @@ def stage1(alone: dict, not_alone: dict) -> dict:
             "cut": (alone[hi] + not_alone[lo]) / 2 if go else None}
 
 
+def stage2(takes: list[dict]) -> dict:
+    """The plan's rule. Each take: `who` (list of voices), `how`, `upper`, and
+    `shipped` (updates per bucket of today's headcount). Usable takes only."""
+    def ours_wrong(t):
+        return (t["upper"] >= CUT) != (len(t["who"]) > 1)
+
+    def shipped_wrong(t):
+        solo = t["shipped"].get("solo", 0)
+        other = max((n for b, n in t["shipped"].items() if b != "solo"), default=0)
+        return other >= solo if len(t["who"]) == 1 else solo >= other
+
+    guests = {v for t in takes for v in t["who"] if v != "F"}
+    has = lambda v, how, n: any(v in t["who"] and t["how"] in how and len(t["who"]) == n for t in takes)  # noqa: E731
+    complete = {v for v in guests if all(has(v, (h,), 1) for h in ("nat", "ani", "H"))
+                and has(v, ("nat",), 2) and has(v, ("H",), 2)}
+    held = {}
+    for name, music in (("1 without music", False), ("2 with music", True)):
+        part = [t for t in takes if (t["how"] == "H") == music]
+        solo = [t["id"] for t in part if len(t["who"]) == 1 and ours_wrong(t)]
+        pair = [t["id"] for t in part if len(t["who"]) == 2 and ours_wrong(t)]
+        held[name] = {"holds": not solo and len(pair) <= 1, "solo misread": solo, "pairs missed": pair}
+    ours, shipped = sum(map(ours_wrong, takes)), sum(map(shipped_wrong, takes))
+    held["3 better than today"] = {"holds": ours < shipped, "misread here": ours, "misread by today's headcount": shipped}
+    one, two, three = (c["holds"] for c in held.values())
+    if len(complete) < MIN_GUESTS:
+        outcome = f"INCOMPLETE: {len(complete)} of {MIN_GUESTS} guests"
+    elif one and two and three:
+        outcome = "PASS: a change plan"
+    elif one and three:
+        outcome = "FILED: works only without music, no change plan"
+    else:
+        outcome = "DROPPED"
+    return {"guests": len(complete), "conditions": held, "outcome": outcome}
+
+
 def measure(take: str, embed) -> dict:
     from collections import deque
 
@@ -81,14 +136,19 @@ def measure(take: str, embed) -> dict:
     from sensing.headcount import speech_segments
     from sensing.vad import VadGate
 
+    if hasattr(aec, "LONG_POWER_FLOOR"):
+        raise SystemExit("this canceller has M12-10 step 2; the cut was set without it (docs/M13-02-PLAN.md)")
+    new = STAGE2_ID.match(take)
     x, thr, lock = read_wav(CAPTURES / f"{take}.wav"), 0.5, 0.0
-    x = x[: int(END_S.get(take, 1e9) * SR)]
-    if "-MX-" in take:
+    x = mic = x[: int(END_S.get(take, 1e9) * SR)]
+    if "-MX-" in take or (new and new["how"] == "H"):
         res = aec.cancel(x, read_wav(CAPTURES / f"{take}.ref.wav"))
         x, thr, lock = res.clean, 0.75, res.relocks[0] if res.relocks else None
     elif take in REPORTED and "m7-gate" not in take:
         thr = 0.75  # music was playing
     out = {"take": take, "locked": lock is not None, "buffers": 0}
+    if new:
+        out["shipped"] = shipped_buckets(mic, x, thr == 0.75, lock, embed)
     vad = VadGate(SR, 5.0, thr)
     vad.load()
     vad._probs = deque(maxlen=10**7)  # the whole take, not one window
@@ -113,6 +173,34 @@ def measure(take: str, embed) -> dict:
                    upper_range=[round(float(v), 4) for v in (q[:, 2].min(), q[:, 2].max())],
                    series=[[round(float(v), 3) for v in r] for r in rows])
     return out
+
+
+def shipped_buckets(mic, stream, playback, lock, embed) -> dict:
+    """Updates per bucket of the shipped headcount, from the first lock on."""
+    from m12_session_replay import Take, replay_mode, summarize
+    from sensing.config import Config
+
+    config = Config()
+    rows = replay_mode(mic, stream, stream, playback, config, embed, "on")
+    return summarize(rows, Take("x", "S", "MX" if playback else "C"), lock if playback else None, config).get("buckets", {})
+
+
+def cmd_rule2(a) -> None:
+    got = {r["take"]: r for r in map(json.loads, Path(a.path).read_text(encoding="utf-8").splitlines())}
+    left = dict(s.split("=", 1) for s in a.leave_out)
+    unknown = [t for t in (*got, *left) if not STAGE2_ID.match(t)] + [t for t in left if t not in got]
+    if unknown:
+        raise SystemExit(f"not stage 2 takes, or not measured: {unknown}")
+    use = []
+    for t, r in sorted(got.items()):
+        m = STAGE2_ID.match(t)
+        why = left.get(t) or ("replaced by its re-take" if t + "b" in got and t + "b" not in left else None) or (
+            None if r["locked"] else "never locked") or (None if r["buffers"] else "too little speech")
+        value = f"upper {r['upper']:.3f} {'not alone' if r['upper'] >= CUT else 'alone'}" if r["buffers"] else ""
+        print(f"  {t:28s} {r['buffers']:3d} buffers  {value:24s} today's headcount {r['shipped']}{'  LEFT OUT: ' + why if why else ''}")
+        if not why:
+            use.append({"id": t, "who": m["who"].split("+"), "how": m["how"], "upper": r["upper"], "shipped": r["shipped"]})
+    print(json.dumps(stage2(use), indent=2))
 
 
 def cmd_measure(a) -> None:
@@ -152,6 +240,10 @@ def main() -> int:
     q = sub.add_parser("rule")
     q.add_argument("path")
     q.set_defaults(fn=cmd_rule)
+    q = sub.add_parser("rule2")
+    q.add_argument("path")
+    q.add_argument("--leave-out", action="append", default=[], metavar="ID=REASON")
+    q.set_defaults(fn=cmd_rule2)
     q = sub.add_parser("takes")
     q.set_defaults(fn=lambda a: print(*ALONE, *NOT_ALONE, *REPORTED, sep="\n"))
     a = p.parse_args()
