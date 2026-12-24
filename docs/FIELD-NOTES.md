@@ -5,6 +5,120 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-24 (offline) — RoomState layer review: in the 12-10 group session most `solo` readings are the estimator's fallback, at high confidence; the activity term reads noise and talk alike; non-speech in the window can move valence
+
+**What this was.** A review of the headcount, emotion and energy layers, and of
+the mapper that reads them, on existing recordings and logs (founder's
+request). Offline: no mic, no session, no change under `src/`. Every number is
+from `scripts/layer_review_survey.py`; the subcommand is named in brackets.
+Config mirrored: `Config()` defaults, which equal JPad's `.env` for headcount;
+raw mic at the 0.5 threshold for the no-music takes; the `aec.cancel` stream at
+0.75, from first lock, for the over-music takes (canceller as on `main`,
+without M12-10 step 2).
+
+**1. `solo` is often a fallback, not a count [`frames`, `buffer`].** The
+estimator computes `raw = max(len(passing), 1)`. When no cluster holds 10 % of
+the buffered speech, raw is 1 and fragmentation 1.0, and the reading is
+published like any counted solo. Frames with a headcount reading ≤ 5 s old:
+
+| session | people | fresh frames | `solo` frames | of those, fallback | confidence of fallback `solo` (median) |
+|---|---|---|---|---|---|
+| 2026-12-10 group | 4 | 496 | 418 | **73 %** | **0.66** |
+| 2026-12-18 long run | 4 | 329 | 189 | 42 % | 0.72 |
+| 2026-10-09 M8 smoke | 1 | 295 | 183 | 1 % | 0.03 |
+
+12-18's stream was the blown-up canceller's (entry below), so 12-10 is the
+clean evidence. The replayed controls agree on the second group take only:
+
+| take | people | buckets | from 60 s: fallback | fragmentation | confidence |
+|---|---|---|---|---|---|
+| 11-20 G-C1 | 4 | solo 24, pair 74 | 0.00 | 0.74 | 0.74 |
+| 11-20 G-C2 | 4 | solo 61, pair 17, `3` 20 | **0.59** | 1.00 | 0.79 |
+| 11-20 S-C1 | 1 | solo 98 | 0.00 | 0.00 | 0.40 |
+| 10-26 S-C2 | 1 | solo 98 | 0.00 | 0.03 | 0.59 |
+| 10-09 C3 (animated) | 1 | solo 55, pair 33 | 0.00 | 0.01 | 0.50 |
+
+- G-C1's histogram equals the 2026-11-20 session replay's, so the script
+  follows the same path.
+- **Confidence runs backwards**: 0.74–0.79 on four people read as one or two,
+  0.40–0.59 on one person read right. The 2026-09-06 addendum 2 saw this on
+  three windows. The cause it named holds here: `separation` is defined, and
+  good, exactly when a voice splits; a lone cluster earns 0.4 at most.
+- **What-if [`mapper`]:** if fallback frames carried a confidence under the
+  mapper's 0.35 guard, 12-10 would have made **13 rulebook recommendations
+  instead of 30** (12-18: 16 instead of 24; M8: 18, unchanged). Lowering the
+  confidence is therefore a DJ behaviour change, not a labelling fix.
+
+**2. How far apart the voices are carries more than the count does
+[`distance`].** Median pairwise cosine distance between non-overlapping
+certified segments in a 90 s buffer:
+
+| takes | people | per-buffer range |
+|---|---|---|
+| JPad, no music: 10 takes, 3 rooms, near and off-mark | 1 | 0.48–0.65 |
+| JPad, 11-20 over music, 32 % (H) | 1 | 0.62–0.66 |
+| JPad, 11-20 over music, 66/76 % (H, H, I, J) | 1 | 0.62–**0.73** |
+| JPad, 11-20 G-C1, G-C2 | 4 | **0.75**–0.93 |
+| JPad, 11-20 over music, 66 % (H, I, J) | 4 | 0.88–0.96 |
+| 07-15 voice memo, buffers ending ≤ 551 s | probably 1 | **0.70–0.87** |
+| 07-15 voice memo, buffers ending ≥ 581 s | 2 | 0.86–0.94 |
+
+- On JPad's mic, one person and four don't overlap, with or without distance
+  from the laptop. The margin over vocal music is 0.02.
+- **It does not carry over to the 07-15 recording.** That session began with
+  the founder alone (phases 1 and 2), and those minutes already read 0.70–0.87.
+  The phase boundary was never logged: "probably 1" is inferred from the test
+  plan's order and from the distance and level stepping up together at
+  ~550–580 s. Different mic, and an AAC voice memo.
+- It separates "alone" from "not alone" at best. Two people (0.86–0.94) read
+  like four.
+- Every JPad solo take is the founder's voice, and there is one group of four.
+  **No threshold is proposed from this data.**
+
+**3. The buffer counts the same audio about three times [`buffer`].** 5 s
+windows every 2 s, cut with 50 % overlap, credit 193–264 s of "speech" from
+69–83 s of distinct audio in the last 90 s. Under continuous talk the
+200-segment cap binds (73–77 % of updates on C3 and 10-26 S-C2), so the
+horizon is shorter than the configured 90 s. Embedding mostly new audio only
+(`--dedup`) moved the group takes a little (G-C1 solo 24 → 12; G-C2 fallback
+0.59 → 0.41, with `4` appearing 7 times) and S-C1 not at all. It doesn't fix
+the undercount.
+
+**4. The activity term doesn't measure activity [`activity`].** Median
+onsets/s: white noise 2.00 at −60 and at −20 dBFS; one person 1.70–1.80; four
+people talking 1.60; vocal hip-hop alone 2.00; jazz alone 1.60. The onset
+threshold is the window's own mean + 1.5 sd of flux, so it adapts to whatever
+is there. It carries 0.20 of `energy_score`. Share of the energy variance in
+the logs [`frames`]: speech ratio 0.51 / 0.83 / 0.56 (12-10 / 12-18 / M8),
+activity 0.15 / 0.05 / 0.11.
+
+**5. Non-speech inside the window can move valence [`emotion`].** The model
+gets the whole 5 s window once 20 % of it is speech, and mean-pools it.
+
+| take | shipped V / A | speech only V / A | 2.5 s of own room tone in front of 2.5 s of speech shifts V / A (sd, n = 8) |
+|---|---|---|---|
+| 10-09 C1, calm reading | −0.04 / −0.24 | +0.04 / −0.17 | −0.138 / −0.044 (0.044 / 0.036) |
+| 10-09 C3, animated | +0.13 / +0.24 | +0.04 / +0.24 | +0.040 / +0.054 (0.144 / 0.079) |
+| 11-20 G-C1, 4 people | −0.07 / −0.05 | −0.06 / +0.02 | −0.156 / −0.034 (0.160 / 0.054) |
+
+Only C1's shift is clear of its spread; G-C1's is as large as its sd. Against
+band edges of ±0.25 it matters where it is real. The layer works on the axis
+that can be checked: arousal separates the founder's calm reading (−0.24) from
+animated talk (+0.24). There is no ground truth for valence in this data.
+
+**6. Checked and left alone [`mapper`].** The mapper re-emits on mood, bucket
+or action, while the rulebook keys on the ±0.25 bands, so a cell can change
+without a new recommendation. On three logged sessions the standing
+recommendation sat in another cell for 14 s at most. Not worth a change.
+
+**What this doesn't show.** How often fallback happens at a real party beyond
+these two group sessions; anything about other voices; which emotion input is
+*right*; any effect on DJ outcomes.
+
+**Next.** Filed as ROADMAP M13-01 to M13-04; the plan for the first is
+`docs/M13-01-PLAN.md`. All four change published values, so each needs its plan
+and diff reviewed.
+
 ## 2026-12-18 (night, live, 4 people) — M12-09 long run: a quiet-song blow-up held the canceller wrong for 22 minutes, with no slip, and only a reference slip ended it; coverage 268 of 270
 
 **What this was.** The run sheet `docs/LIVE-SESSION-M12-09-LONG.md`

@@ -835,6 +835,95 @@ with their measurements.
 
 ---
 
+## M13 — Honest layers: what headcount, emotion and energy publish
+
+> **Filed 2026-12-24** from the layer review (FIELD-NOTES 2026-12-24), at the founder's request. The milestone
+> name, and its place relative to M9, are the founder's call. It doesn't block, and isn't blocked by, the M12-09
+> long-run re-run or M12-10 step 2: everything below starts offline.
+
+**Charter.** M12 works on what reaches the layers. This is about what the layers
+say once it does: a guess published as a count, a confidence that runs
+backwards, an energy term that carries almost nothing, and an emotion input that
+includes the pauses. Every item changes published values, so each is
+REQUIRES-REVIEW (plan and diff). **Gate:** to be set with the founder once
+M13-02's measurement is in.
+
+### M13-01 — Say when the headcount is a fallback — REQUIRES-REVIEW
+
+- **Problem:** When no voice cluster passes the min-mass floor, the estimator
+  returns 1, published as `solo` with no sign that nothing was counted. In the
+  12-10 group session that was 73 % of fresh `solo` frames, at 0.66 median
+  confidence.
+- **Why it matters:** Invariant 5 (honest uncertainty). A person, the corpus and
+  the mapper can't tell "one voice" from "couldn't tell".
+- **Scope:** `docs/M13-01-PLAN.md`: an additive `headcount_basis` field and its
+  dashboard wording. **Out of scope:** the bucket, the confidence formula, the
+  mapper, the 0.70 threshold, the 0.10 floor, the rescue flag.
+- **Acceptance criteria:** the plan's verification section.
+- **Risk notes:** Lowering fallback confidence under the mapper's guard looks
+  like the simple fix, and cuts 12-10's rulebook recommendations from 30 to 13.
+- **Effort:** S
+
+### M13-02 — Is "alone or not" measurable from voice spread? — REQUIRES-REVIEW (protocol)
+
+- **Problem:** Median pair distance between non-overlapping voice segments
+  separates one person (0.48–0.73) from four (0.75–0.96) on JPad, but rests on
+  one solo voice and one group, with a 0.02 margin over vocal music. On the
+  07-15 recording, minutes that were probably solo read 0.70–0.87.
+- **Why it matters:** It is the candidate for what a fallback reading should
+  say, and for M12-07's phantom pairs, which move the same statistic.
+- **Scope:** A measurement protocol with a pre-registered pass rule, then the
+  measurement. First on every existing JPad capture (`scripts/layer_review_survey.py
+  distance`), then on new solo takes of other voices and on pairs, recorded by
+  the founder under the recording policy. **Out of scope:** publishing anything
+  from it, and counting beyond "alone or not".
+- **Acceptance criteria:** Protocol and rule approved before new takes are
+  analysed; the result recorded in FIELD-NOTES either way. No target numbers.
+- **Risk notes:** 2026-07-15 shelved the rescue because one voice's scatter
+  overlapped distinct voices. This is a different statistic (the whole buffer's
+  median, not one fragment's centroid), but the same failure is possible.
+- **Effort:** M
+
+### M13-03 — Emotion on certified speech only — REQUIRES-REVIEW
+
+- **Problem:** The model mean-pools the whole 5 s window, pauses included. Room
+  tone added to the same speech moved valence by −0.14 on one take (clear of its
+  spread), −0.16 on another (not clear) and +0.04 on a third.
+- **Why it matters:** The valence bands sit at ±0.25, so talk rhythm can pick
+  the genre.
+- **Scope:** Offline first: over all no-music captures, how much V/A depends on
+  the window's speech share, shipped input versus the engine's certified chunks
+  (invariant 2: the engine's mask, never a second VAD). Then a plan, if the
+  measurement supports one. **Out of scope:** the model, the bands, the EMAs.
+- **Acceptance criteria:** The dependence measured per take with its spread and
+  recorded in FIELD-NOTES; a decision to change or leave the input.
+- **Risk notes:** M6's track signatures, clean baseline and super-additivity
+  ratios were measured on whole windows. Changing the input invalidates them, so
+  a change needs new signature files and an M6 re-check. Joined speech chunks
+  also contain splices the model wasn't trained on. There is no valence ground
+  truth, so this can show consistency, not correctness.
+- **Effort:** M
+
+### M13-04 — The activity term in `energy_score` — REQUIRES-REVIEW
+
+- **Problem:** Onset density reads 2.00 on white noise and 1.60 on four people
+  talking, because its threshold adapts to each window. It holds 0.20 of the
+  energy weight.
+- **Why it matters:** Energy's trend steers the DJ when arousal is flat, and
+  M9's live-performance view plans to lean on activity.
+- **Scope:** Offline: candidate measures against labelled captures (reading,
+  animated talk, four people, music alone, noise, silence), including dropping
+  the term. Then a plan. **Out of scope:** the other three weights except as the
+  renormalisation that dropping a term forces.
+- **Acceptance criteria:** A pre-registered comparison recorded in FIELD-NOTES,
+  with the effect on `energy`, `trend` and `clean_trend` over the logged sessions
+  and the M12-05 volume-step takes.
+- **Risk notes:** A calibration event: the 0.10 / min trend threshold and M12-05's
+  Rule 2 were both measured with this term in.
+- **Effort:** M
+
+---
+
 ## M9 — Stage-ready: the live-performance demo
 
 **Charter.** M9 proves RTR can run a 60+ minute live-music event and hand the
