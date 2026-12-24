@@ -202,19 +202,26 @@ def mood_quadrant(valence: float, arousal: float) -> Mood:
 
 def energy_score(
     loudness_dbfs: float,
-    activity_density: float,
     speech_ratio: float,
     arousal: float | None,
 ) -> float:
     """Composite 0..1 room energy.
 
-    Loudness maps -60..-10 dBFS onto 0..1; activity saturates at 4 onsets/s.
-    When no emotion reading is available the arousal term drops out and the
-    remaining weights are renormalised, so energy stays comparable.
+    Loudness maps -60..-10 dBFS onto 0..1. When no emotion reading is
+    available the arousal term drops out and the remaining weights are
+    renormalised, so energy stays comparable.
+
+    Until 2026-12-24 onset activity had a 0.20 weight here (M13-04, founder
+    D1). Its threshold adapts to each window, so it read white noise at 2.0
+    onsets/s and four people talking at 1.6, lower than one reader. On the
+    2026-11-20 takes, energy told the group from the reader at 0.526 with it
+    (0.5 is chance) and 0.711 without, and two replacements did no better
+    than dropping it (FIELD-NOTES 2026-12-24). The other weights are the
+    original ones, renormalised; none was re-chosen. The frame still
+    publishes `activity_density`.
     """
     loud = _clamp01((loudness_dbfs + 60.0) / 50.0)
-    act = _clamp01(activity_density / 4.0)
-    parts = [(0.30, loud), (0.20, act), (0.25, _clamp01(speech_ratio))]
+    parts = [(0.30, loud), (0.25, _clamp01(speech_ratio))]
     if arousal is not None:
         parts.append((0.25, _clamp01((arousal + 1.0) / 2.0)))
     total_w = sum(w for w, _ in parts)

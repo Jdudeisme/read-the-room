@@ -15,6 +15,11 @@ Schema v3 (M13-01, founder D4 2026-12-24): the stamped state can carry
 `headcount_basis` ("counted" / "fallback"). Additive: a v2 record is a v3
 record without it, and older frames with `headcount_raw_clusters` 1 and
 `headcount_fragmentation` 1.0 are the same case.
+
+Schema v4 (M13-04, founder D4 2026-12-24): no field changes, but `energy`,
+`trend`, `clean_energy` and `clean_trend` no longer include onset activity.
+Don't pool those four across v3 and v4; the median shift on logged sessions
+was up to 0.03.
 """
 
 from __future__ import annotations
@@ -23,7 +28,7 @@ import json
 import time
 from pathlib import Path
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 VERDICTS = ("good", "wrong")
 

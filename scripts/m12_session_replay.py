@@ -58,9 +58,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from analyze_reference import read_wav  # noqa: E402
+from frozen_scores import energy_score_until_m13 as energy_score  # noqa: E402  (M13-04)
 from sensing import aec, dsp  # noqa: E402
 from sensing.config import Config  # noqa: E402
-from sensing.state import Ema, TrendTracker, energy_score  # noqa: E402
+from sensing.state import Ema, TrendTracker  # noqa: E402
 from sensing.vad import VadGate  # noqa: E402
 
 # -- the pre-registered rule (run sheet G) -----------------------------------------

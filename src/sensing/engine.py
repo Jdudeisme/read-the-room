@@ -438,14 +438,14 @@ class Engine:
                 hc_confidence = hc_reading.confidence
                 hc_basis = hc_reading.basis
 
-        energy = energy_score(loudness, activity, speech_ratio, arousal)
+        energy = energy_score(loudness, speech_ratio, arousal)
         clean = None
         if clean_measured is not None:
             # speech_ratio is already the clean stream's certification
             # (M12-02), and arousal reads clean audio, M6-corrected.
             clean = (
                 clean_loudness, clean_activity, clean_measured,
-                energy_score(clean_loudness, clean_activity, speech_ratio, arousal),
+                energy_score(clean_loudness, speech_ratio, arousal),
             )
         return self._publish(
             wall, loudness, activity, measured, speech_ratio, valence, arousal,

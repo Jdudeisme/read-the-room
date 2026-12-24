@@ -840,11 +840,12 @@ def test_clean_heartbeat_measures_the_clean_ring_and_raw_fields_stay_raw():
     window = clean.ring.read_last(int(rig.config.window_s * SR))
     assert state.clean_spectral_balance == dsp.analyze(window, SR).spectral_balance
     # Same weights, the frame's own (clean-certified) speech ratio and arousal.
-    expected = energy_score(
-        state.clean_loudness_dbfs, state.clean_activity_density,
-        state.speech_ratio, state.arousal,
-    )
-    assert state.clean_energy == pytest.approx(expected, abs=2e-3)
+    # Activity is published on both streams but is not in the score (M13-04).
+    assert state.activity_density is not None and state.clean_activity_density is not None
+    for loudness, energy in ((state.loudness_dbfs, state.energy),
+                             (state.clean_loudness_dbfs, state.clean_energy)):
+        expected = energy_score(loudness, state.speech_ratio, state.arousal)
+        assert energy == pytest.approx(expected, abs=2e-3)
     assert state.clean_energy < state.energy
     assert state.clean_trend == "stable"
 

@@ -93,8 +93,9 @@ def raw_terms(x: np.ndarray) -> tuple[float, float, float]:
 
 
 def energy(loudness_dbfs, activity01, speech, arousal) -> float:
-    """`sensing.state.energy_score` with the activity term given on 0..1, or
-    None to drop it: the other weights renormalise, as they do for arousal."""
+    """`frozen_scores.energy_score_until_m13` (the shipped score when this was
+    run) with the activity term given on 0..1, or None to drop it, which is
+    today's `sensing.state.energy_score`: the other weights renormalise, as they do for arousal."""
     c = lambda v: min(1.0, max(0.0, v))  # noqa: E731
     parts = [(0.30, c((loudness_dbfs + 60) / 50)), (0.25, c(speech))]
     if activity01 is not None:

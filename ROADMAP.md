@@ -913,7 +913,8 @@ M13-02's measurement is in.
 ### M13-04 — The activity term in `energy_score` — REQUIRES-REVIEW
 
 > **Compared 2026-12-24 (`docs/M13-04-PLAN.md`; FIELD-NOTES, M13-04 entry). Both replacements fail; the rule's outcome
-> is to drop the term.** Change plan: `docs/M13-04-DROP-PLAN.md`, awaiting the founder's D1–D4.
+> is to drop the term.** Built from
+> `docs/M13-04-DROP-PLAN.md`; founder approved plan and diff the same day. Not seen live yet.
 
 - **Problem:** Onset density reads 2.00 on white noise and 1.60 on four people
   talking, because its threshold adapts to each window. It holds 0.20 of the
@@ -1077,6 +1078,8 @@ only to RTR's own playback; live music still arrives with
   live elements, trend indication; staleness-honest — stale layers hidden, not
   frozen. **Out of scope:** the websocket protocol and frame schema (consume
   what exists); server-side state; the operator view's behavior.
+- **Note (M13-04, 2026-12-24):** don't lean on `activity_density` here. It reads white noise, music and talk alike, and
+  no longer feeds `energy`.
 - **Acceptance criteria:**
   - Sequenced after M9-03; the view renders only signals M9-03 found
     responsive during performance, and the item's PR links the FIELD-NOTES

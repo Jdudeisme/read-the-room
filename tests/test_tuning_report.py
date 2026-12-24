@@ -494,7 +494,7 @@ class TestSchemaAudit:
         from dashboard.annotations import SCHEMA_VERSION as ANN_V
         from dashboard.overrides import SCHEMA_VERSION as OVR_V
 
-        assert (ANN_V, OVR_V) == (3, 4)
+        assert (ANN_V, OVR_V) == (4, 5)
         ann = [record("wrong", 0.28, 0.4) for _ in range(3)] + [
             record("good", 0.6, 0.5), guard_record()]
         ovr = [override_record("skip", valence=0.28) for _ in range(2)] + [

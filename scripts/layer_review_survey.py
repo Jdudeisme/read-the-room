@@ -166,7 +166,8 @@ def cmd_frames(a) -> None:
             print(f"  {b:5s} n={len(g):4d} fallback {len(fb) / len(g):.2f} confidence median "
                   f"{np.median([f['headcount_confidence'] for f in g]):.2f}"
                   + (f" (fallback {np.median(fb):.2f})" if fb else ""))
-        # The four weighted terms of sensing.state.energy_score.
+        # The four weighted terms of the score until M13-04 (frozen_scores.py),
+        # which is what logs from before 2026-12-24 carry.
         terms = np.array([[.30 * c01((f["loudness_dbfs"] + 60) / 50),
                            .20 * c01(f["activity_density"] / 4),
                            .25 * c01(f["speech_ratio"]),

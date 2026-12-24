@@ -1,7 +1,7 @@
 # M13-04 — drop the activity term from `energy_score` — change plan (REQUIRES-REVIEW)
 
-**Status:** draft, 2026-12-24, awaiting the founder's decision on D1–D4.
-Nothing is built. This changes the published `energy`, `trend`, `clean_energy`
+**Status:** plan and D1–D4 approved by the founder as recommended, 2026-12-24.
+Built, and the diff approved, the same day. This changes the published `energy`, `trend`, `clean_energy`
 and `clean_trend`, so the plan and the diff both need sign-off.
 
 **Why.** The rule in `docs/M13-04-PLAN.md` came out as Drop (FIELD-NOTES
@@ -55,3 +55,17 @@ differ in moment or direction.
   alternated with the old code. The 07-15 headcount replay doesn't use energy,
   so it isn't affected.
 - Live: covered by the next session already planned.
+
+## Results (2026-12-24, offline, JPad)
+
+- Suite: 488 passed. The updated tests failed on the old code first.
+- `m12_session_replay.py`, through the frozen helper, still gives the recorded
+  volume steps: S-VS-Ib `trend` / `clean_trend` rising 0.233 / 0.000, G-VS-I
+  0.767 / 0.700, with the recorded step sizes.
+- The changed `energy_score` on the three logs: median energy change between
+  −0.004 and +0.033, and `stable` shares equal to the FIELD-NOTES entry's.
+- `tuning_report.py` on the real corpus: output identical before and after.
+- `bench_headcount.py --fallback`, old and new code alternated, two runs each:
+  headcount mean 0.26 / 0.26 s old, 0.25 / 0.25 s new; emotion overall p95
+  0.44 / 0.45 s old, 0.43 / 0.44 s new. All PASS.
+- Not seen live yet: that waits for the next planned session.

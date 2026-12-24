@@ -23,6 +23,10 @@ Schema v4 (M13-01, founder D4 2026-12-24): the stamped state can carry
 `headcount_basis` ("counted" / "fallback"). Additive: a v3 record is a v4
 record without it.
 
+Schema v5 (M13-04, founder D4 2026-12-24): no field changes, but `energy`,
+`trend`, `clean_energy` and `clean_trend` no longer include onset activity.
+Don't pool those four across v4 and v5.
+
 Capture ordering matters: the record is appended BEFORE the playback action
 is attempted, so a provider failure can degrade the music but never lose
 the label.
@@ -37,7 +41,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # skip: veto the playing track; wrong_vibe: veto the SELECTION (resample a
 # cell-adjacent pool); manual: human picked a mapped (genre, tier) instead;

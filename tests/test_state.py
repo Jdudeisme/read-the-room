@@ -24,21 +24,29 @@ class TestMoodQuadrant:
 
 class TestEnergyScore:
     def test_bounds(self):
-        assert 0.0 <= energy_score(-120.0, 0.0, 0.0, None) <= 1.0
-        assert 0.0 <= energy_score(0.0, 10.0, 1.0, 1.0) <= 1.0
+        assert 0.0 <= energy_score(-120.0, 0.0, None) <= 1.0
+        assert 0.0 <= energy_score(0.0, 1.0, 1.0) <= 1.0
 
     def test_silence_is_low_loud_room_is_high(self):
-        quiet = energy_score(-70.0, 0.0, 0.0, None)
-        loud = energy_score(-15.0, 3.0, 0.9, 0.8)
+        quiet = energy_score(-70.0, 0.0, None)
+        loud = energy_score(-15.0, 0.9, 0.8)
         assert quiet < 0.1
         assert loud > 0.8
 
     def test_missing_arousal_renormalizes(self):
         # Same inputs with/without arousal at its neutral midpoint (0.0 -> 0.5
         # normalised) should be close, not depressed by a zero-filled term.
-        with_neutral = energy_score(-30.0, 2.0, 0.5, 0.0)
-        without = energy_score(-30.0, 2.0, 0.5, None)
+        with_neutral = energy_score(-30.0, 0.5, 0.0)
+        without = energy_score(-30.0, 0.5, None)
         assert abs(with_neutral - without) < 0.1
+
+    def test_weights_are_the_old_ones_renormalised(self):
+        """M13-04: activity (0.20) is gone, and the other three keep their
+        proportions. Each call isolates one term."""
+        assert energy_score(-10.0, 0.0, -1.0) == pytest.approx(0.30 / 0.80)
+        assert energy_score(-60.0, 1.0, -1.0) == pytest.approx(0.25 / 0.80)
+        assert energy_score(-60.0, 0.0, 1.0) == pytest.approx(0.25 / 0.80)
+        assert energy_score(-10.0, 0.0, None) == pytest.approx(0.30 / 0.55)
 
 
 class TestEma:

@@ -13,13 +13,24 @@ from sensing.state import energy_score
 _PATH = Path(__file__).resolve().parents[1] / "scripts" / "m13_activity_compare.py"
 _spec = importlib.util.spec_from_file_location("m13_activity_compare", _PATH)
 m13 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(m13)
+_spec.loader.exec_module(m13)  # also puts scripts/ on the path
+from frozen_scores import energy_score_until_m13  # noqa: E402
+
 SR = 16_000
 
 
 @pytest.mark.parametrize("arousal", [None, -0.4, 0.7])
-def test_energy_matches_the_shipped_score(arousal):
-    assert m13.energy(-32.0, 1.7 / 4, 0.6, arousal) == pytest.approx(energy_score(-32.0, 1.7, 0.6, arousal))
+def test_energy_matches_the_score_before_and_after_the_term_was_dropped(arousal):
+    before = energy_score_until_m13(-32.0, 1.7, 0.6, arousal)
+    assert m13.energy(-32.0, 1.7 / 4, 0.6, arousal) == pytest.approx(before)
+    assert m13.energy(-32.0, None, 0.6, arousal) == pytest.approx(energy_score(-32.0, 0.6, arousal))
+
+
+def test_the_frozen_score_keeps_its_recorded_values():
+    """Values of the four-term `energy_score` as it stood at 2667b60."""
+    assert energy_score_until_m13(-35.0, 2.0, 0.5, None) == pytest.approx(0.5)
+    assert energy_score_until_m13(-10.0, 4.0, 0.0, -1.0) == pytest.approx(0.5)
+    assert energy_score_until_m13(-60.0, 8.0, 0.0, -1.0) == pytest.approx(0.2)  # saturates at 4/s
 
 
 def test_dropping_the_term_renormalises_the_rest():
