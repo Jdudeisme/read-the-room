@@ -1,7 +1,8 @@
 # Recording visits — M13-02 stage 2 — run sheet
 
-**Status:** a test of its own, separate from the M12-09 re-run (founder,
-2026-12-24), in visits of one or two guests. No visit has been recorded yet.
+**Status: approved by the founder, 2026-12-24**, with all four guests in one
+evening (section A). A test of its own, separate from the M12-09 re-run. No visit
+has been recorded yet.
 Human-run on JPad by the founder. Claude never starts or stops a capture.
 
 **Why.** Stage 1 (FIELD-NOTES 2026-12-24) separated the founder alone from one
@@ -29,6 +30,16 @@ on 2026-09-06.
 1. This runs separately from the M12-09 re-run, in either order.
 2. One-guest visits count; at least one two-guest visit is required.
 3. The rule and the cut are unchanged.
+4. **The plan is one evening: two two-guest visits back to back**, V1 and V2, then
+   V3 and V4. 24 takes, about 2 hours. Pairs across the two groups aren't needed.
+   - The second group can arrive about an hour later, and hears section D and
+     agrees before its first take.
+   - Whoever isn't talking waits in another room with the door closed.
+   - Scoring waits until all takes are recorded: running the models during a
+     capture could disturb it. So the early stop in section G applies only if the
+     guests end up spread over several days.
+   - If a guest cancels, the takes that were recorded count, and the missing guest
+     comes another day.
 
 ## B. Preflight — Claude, before anyone arrives
 
