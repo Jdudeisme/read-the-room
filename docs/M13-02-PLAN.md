@@ -51,6 +51,13 @@ Stage 1 can't pass the idea. It has one solo voice and no pairs.
 
 ## Stage 2 — new voices, recorded by the founder
 
+> **Amended 2026-12-24 (founder), before any take was recorded.** A visit may have
+> one guest instead of two. That is the takes below without V2: three alone, and
+> two with the founder. At least one visit must have two guests, so some pair is
+> two new voices, and the script gives no verdict without one. It is a test of its
+> own, not part of the M12-09 re-run evening (replaces D5). The rule and the cut
+> are unchanged.
+
 At least **four people other than the founder**, two at a time, on JPad's own mic
 at its usual setting. 200 s a take. For two guests:
 

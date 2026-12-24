@@ -18,13 +18,6 @@ wrong for 60 s or more?** It is also the live check of step 2 that its
 offline replays couldn't give (the 12-18 failure had no clip), and the
 evidence `docs/M12-10-PLAN.md` D3 asked for before step 2 merges.
 
-> **Added 2026-12-24 (founder): M13-02 stage 2 runs first, the same evening**,
-> by `docs/LIVE-SESSION-M13-02-STAGE2.md`. That part **does** record audio, with
-> its own notice; its section F says how to hand over to this sheet. Nothing here
-> changes: the build, the measures, coverage, the readings, and "no audio is
-> saved" from this sheet's start on. An optional look at the M13 build follows
-> after section H's stop.
-
 ## What changed from the first sheet
 
 | | first sheet (2026-12-18) | this re-run |
@@ -272,3 +265,43 @@ last lines (12-18's noted 23:59 was 23:49 in the files).
 - **No mid-session tuning. Never enable the headcount rescue.**
 - **Don't pause or skip in Spotify** (M9-08).
 - **Don't close a dashboard window to stop it:** `Ctrl+C`.
+
+## J. Optional, after the stop — a first live look at M13-01 and M13-04
+
+Added 2026-12-24 (founder). About 10 minutes, and not part of this sheet's
+question: the build above has neither the headcount label (M13-01) nor the new
+energy score (M13-04), so the re-run can't check them. The label shows mostly with
+several people in the room. No audio is saved here either.
+
+After section H's stop, once the logs are safe and Claude has confirmed nothing is
+left running:
+
+1. With the founder's OK, Claude switches the checkout to the M13 build, checks
+   the tree is clean, and runs the test suite.
+2. The founder launches, in a fresh window, with Spotify already playing on this
+   computer:
+
+   ```powershell
+   cd C:\dev\read-the-room
+   $env:RTR_PLAYBACK_REFERENCE_ENABLED = "1"
+   $env:RTR_PLAYBACK_CANCEL_ENABLED = "1"
+   $env:RTR_DEBUG_CANCEL_CLIP_S = "0"
+   cmd /c ".venv\Scripts\python.exe -m dashboard > data\sessions\live-<DATE>-m13-look.log 2>&1"
+   ```
+
+   and in a second window:
+
+   ```powershell
+   cd C:\dev\read-the-room
+   .venv\Scripts\python.exe scripts\record_frames.py --out data\sessions\live-<DATE>-m13-look.frames.jsonl
+   ```
+
+3. Talk normally for 10 minutes. Glance at the headcount card now and then: does
+   it ever say **"count unclear"**, and when?
+4. `Ctrl+C` in the second window, then the first.
+
+**What Claude checks:** `headcount_basis` is on every frame that has a headcount
+and never before the first; the card's wording matches it; `energy` equals the
+new three-part score to rounding; nothing crashed. This is a look, not a gate, and
+no reading of it changes a value. This build doesn't have the M12-10 step 2 fix,
+so ignore how well the music is removed.

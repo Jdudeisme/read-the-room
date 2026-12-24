@@ -82,6 +82,14 @@ def test_stage2_gives_no_verdict_on_too_few_guests():
     assert m.stage2(short)["outcome"] == "INCOMPLETE: 3 of 4 guests"
 
 
+def test_stage2_takes_one_guest_visits_but_not_only_those():
+    guest_pairs = lambda t: len(t["who"]) == 2 and "F" not in t["who"]  # noqa: E731
+    one_guest_only = [t for t in _night() if not guest_pairs(t)]
+    assert m.stage2(one_guest_only)["outcome"].startswith("INCOMPLETE: no pair of two guests")
+    mixed = one_guest_only + [t for t in _night() if t["who"] == ["V1", "V2"]]
+    assert m.stage2(mixed)["outcome"].startswith("PASS")
+
+
 @pytest.mark.parametrize("take, ok", [
     ("m13s-20261230-V1-nat", True), ("m13s-20261230-F+V2-H", True), ("m13s-20261230-V1+V2-natb", True),
     ("m13s-20261230-F-nat", False), ("m13s-20261230-V1-loud", False), ("m12s-20261120-S-C1", False),

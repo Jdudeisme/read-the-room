@@ -33,7 +33,9 @@ trailing b is a re-take and replaces the original. Fixed before recording:
   the same audio (`m12_session_replay.replay_mode`), and shows the bucket with
   the most updates. A tie counts as misread.
 - A verdict needs four guests who each have a usable nat, ani and H take, and a
-  usable pair take with and without music. Fewer is INCOMPLETE, not a fail.
+  usable pair take with and without music, and at least one pair of two guests
+  with and without music (founder, 2026-12-24: one-guest visits are allowed, but
+  not only those). Less is INCOMPLETE, not a fail.
 - `--leave-out` is for what the founder noted on the night (someone else talked,
   a wrong track), given before the scores are read.
 
@@ -108,6 +110,7 @@ def stage2(takes: list[dict]) -> dict:
     has = lambda v, how, n: any(v in t["who"] and t["how"] in how and len(t["who"]) == n for t in takes)  # noqa: E731
     complete = {v for v in guests if all(has(v, (h,), 1) for h in ("nat", "ani", "H"))
                 and has(v, ("nat",), 2) and has(v, ("H",), 2)}
+    new_pair = all(any(len(t["who"]) == 2 and "F" not in t["who"] and t["how"] == h for t in takes) for h in ("nat", "H"))
     held = {}
     for name, music in (("1 without music", False), ("2 with music", True)):
         part = [t for t in takes if (t["how"] == "H") == music]
@@ -119,6 +122,8 @@ def stage2(takes: list[dict]) -> dict:
     one, two, three = (c["holds"] for c in held.values())
     if len(complete) < MIN_GUESTS:
         outcome = f"INCOMPLETE: {len(complete)} of {MIN_GUESTS} guests"
+    elif not new_pair:
+        outcome = "INCOMPLETE: no pair of two guests, with and without music"
     elif one and two and three:
         outcome = "PASS: a change plan"
     elif one and three:

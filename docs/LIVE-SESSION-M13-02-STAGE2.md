@@ -1,6 +1,7 @@
-# Live session — M13-02 stage 2, before the M12-09 re-run — run sheet
+# Recording visits — M13-02 stage 2 — run sheet
 
-**Status:** draft, 2026-12-24, awaiting the founder's approval (section A).
+**Status:** a test of its own, separate from the M12-09 re-run (founder,
+2026-12-24), in visits of one or two guests. No visit has been recorded yet.
 Human-run on JPad by the founder. Claude never starts or stops a capture.
 
 **Why.** Stage 1 (FIELD-NOTES 2026-12-24) separated the founder alone from one
@@ -9,33 +10,30 @@ pairs. This records other voices, alone and in pairs. The rule is in
 `docs/M13-02-PLAN.md` and its scoring is in `scripts/m13_alone_or_not.py`, both
 committed before any of these takes exist.
 
-**The evening, in order:**
+**The visits:**
 
-| part | what | about | audio saved? |
+| visit | who is there | takes | about |
 |---|---|---|---|
-| 1 | these takes, two guests | 1 hour | **yes** |
-| 2 | the M12-09 re-run, by its own sheet (`docs/LIVE-SESSION-M12-09-LONG-RERUN.md`) | 60–90 min | no |
-| 3 | optional: a first live look at M13-01 and M13-04 | 10 min | no |
+| one guest | founder + 1 | 5 | 25 min |
+| two guests | founder + 2 | 12 | 1 hour |
 
-RTR is **off** during part 1. A second stream on this mic changed voice distances
+Any mix, on any days, until **four different guests** are in. **At least one visit
+must have two guests**: otherwise every pair would include the founder's voice,
+the only one stage 1 knew. The script gives no verdict before both are met.
+
+RTR is **off** throughout. A second stream on this mic changed voice distances
 on 2026-09-06.
 
-## A. Decisions (founder)
+## A. Decided (founder, 2026-12-24)
 
-1. **Two guests before the re-run; the other two another evening.**
-   **Recommended.** Four guests in one go is two hours of takes before a session
-   that needs people fresh. The rule gives no verdict until four guests are in,
-   so nothing is read early.
-2. **Part 3 at the end, on the M13 build.** **Recommended.** The re-run is pinned
-   to the M12-10 step 2 build, which has neither the headcount label nor the new
-   energy score, so it can't check them. The label shows mostly with several
-   people in the room, which is that evening.
-3. **This sheet.**
+1. This runs separately from the M12-09 re-run, in either order.
+2. One-guest visits count; at least one two-guest visit is required.
+3. The rule and the cut are unchanged.
 
 ## B. Preflight — Claude, before anyone arrives
 
-1. The checkout is the re-run's (its section B). The capture script is the same
-   on both builds, so nothing is switched between parts 1 and 2.
+1. Any build will do: these takes don't run RTR, and the capture script is the same
+   on the M13 and M12-10 step 2 branches.
 2. `.venv\Scripts\python.exe scripts\capture_room_wav.py --list-devices` names
    `Microphone Array on SoundWire D`.
 3. No dashboard or recorder is running, and nothing listens on :8000.
@@ -56,19 +54,19 @@ on 2026-09-06.
 | Windows volume, music takes | **66 %** |
 | Spotify, music takes | 100 %, **playing on this computer**, repeat-one on, track H: "Surround Sound", `spotify:track:1udwFobQ1JoOdWPQrp2b6u` |
 
-## D. What to tell the guests — part 1
+## D. What to tell the guests
 
-> "Before the music part, I'd like to record you talking for a few minutes at a
-> time, alone and with each other, to teach my system to tell one person from
-> two. **This part saves the audio.** It stays on this laptop and I keep it while
+> "I'd like to record you talking for a few minutes at a time, alone and with
+> someone else, to teach my system to tell one person from two. **This saves the audio.** It stays on this laptop and I keep it while
 > I'm building. It isn't transcribed or shared, and I label it by number, not
 > name. You can stop at any time and I'll delete your takes. Is that OK?"
 
-Everyone who will be heard must agree. If anyone doesn't, skip part 1. If someone
+Everyone who will be heard must agree. If anyone doesn't, don't record. If someone
 asks later for their takes to be deleted, they are.
 
-Guests are **V1** and **V2** in every name and note; the founder is **F**. The
-second evening uses V3 and V4. Who is who is not written down in the project.
+Guests are **V1**, **V2** and so on in every name and note; the founder is **F**.
+**Numbers carry on across visits:** a new guest gets the next free number, and a
+guest who comes back keeps theirs. Who is who is not written down in the project.
 
 ## E. The takes
 
@@ -83,7 +81,27 @@ function Start-Take($Id, $Note) {
 }
 ```
 
-Then one line per take. Each runs 200 seconds and stops by itself.
+Then one line per take. Each runs 200 seconds and stops by itself. The lines below
+say V1 and V2; Claude gives them with the visit's own numbers.
+
+### A visit with one guest
+
+**Music off** (nothing playing on the laptop):
+
+```powershell
+Start-Take "V1-nat" "no music, V1 alone, natural"
+Start-Take "V1-ani" "no music, V1 alone, animated"
+Start-Take "F+V1-nat" "no music, F and V1 talking"
+```
+
+**Music on** (start track H at 66 % first, and leave it on repeat):
+
+```powershell
+Start-Take "V1-H" "H at 66, V1 alone, natural"
+Start-Take "F+V1-H" "H at 66, F and V1 talking"
+```
+
+### A visit with two guests
 
 **Music off** (nothing playing on the laptop):
 
@@ -107,6 +125,8 @@ Start-Take "F+V2-H" "H at 66, F and V2 talking"
 Start-Take "V1+V2-H" "H at 66, V1 and V2 talking"
 ```
 
+### Every visit
+
 **Paste them one at a time**, when the next people are ready.
 
 - **Alone** means only that person makes a sound. Everyone else leaves the room or
@@ -123,54 +143,14 @@ Start-Take "V1+V2-H" "H at 66, V1 and V2 talking"
 **Write down:** the room, seats, start time, anything odd per take, and who
 hardly spoke.
 
-## F. Between parts 1 and 2
+## F. Before anyone leaves
 
-1. Turn **repeat-one off** and set **Windows volume to 32 %** for up to 5 people
-   (66 % for about 8). The mic stays at 34 %.
-2. Tell everyone, including people who have just arrived:
+1. Turn **repeat-one off** in Spotify, and set the Windows volume back.
+2. Tell Claude the visit is done, with the notes. Claude checks that every take is
+   there, has the right length and isn't silent, by the files' numbers only. No
+   voice distance is computed. A take that failed can then be repeated on the spot.
 
-   > "The recording is finished. From here on no audio is saved."
-
-   Then read the re-run sheet's own notice (its section D).
-3. Start the re-run by its sheet, from its section B. Nothing in part 1 changes
-   its measures, coverage or readings.
-
-## G. Part 3, optional — a first live look at M13-01 and M13-04
-
-After the re-run has stopped, its logs are safe, and Claude has confirmed nothing
-is left running:
-
-1. With the founder's OK, Claude switches the checkout to the M13 build, checks
-   the tree is clean, and runs the test suite.
-2. The founder launches, in a fresh window, with Spotify already playing on this
-   computer:
-
-   ```powershell
-   cd C:\dev\read-the-room
-   $env:RTR_PLAYBACK_REFERENCE_ENABLED = "1"
-   $env:RTR_PLAYBACK_CANCEL_ENABLED = "1"
-   $env:RTR_DEBUG_CANCEL_CLIP_S = "0"
-   cmd /c ".venv\Scripts\python.exe -m dashboard > data\sessions\live-<DATE>-m13-look.log 2>&1"
-   ```
-
-   and in a second window:
-
-   ```powershell
-   cd C:\dev\read-the-room
-   .venv\Scripts\python.exe scripts\record_frames.py --out data\sessions\live-<DATE>-m13-look.frames.jsonl
-   ```
-
-3. Talk normally for 10 minutes. Glance at the headcount card now and then: does
-   it ever say **"count unclear"**, and when?
-4. `Ctrl+C` in the second window, then the first.
-
-**What Claude checks:** `headcount_basis` is on every frame that has a headcount
-and never before the first; the card's wording matches it; `energy` equals the
-new three-part score to rounding; nothing crashed. This is a look, not a gate, and
-no reading of it changes a value. This build doesn't have the M12-10 step 2 fix,
-so ignore how well the music is removed.
-
-## H. Afterwards — Claude
+## G. Afterwards — Claude
 
 1. The founder's notes come first: any take to leave out is named, with its
    reason, **before** the scores are read.
@@ -182,17 +162,21 @@ so ignore how well the music is removed.
    .venv\Scripts\python.exe scripts\m13_alone_or_not.py rule2 <file> --leave-out "<ID>=<reason>"
    ```
 
-3. After two guests the script says `INCOMPLETE`. The values so far are recorded
-   in FIELD-NOTES as they are; the cut, the rule and the takes still to come do
-   not change because of them.
-4. After four guests, the rule is read once, and the outcome is recorded whichever
-   way it goes.
+3. Each visit is scored after it. Until there are four guests and a two-guest pair
+   the script says `INCOMPLETE`, and good values so far decide nothing. The cut,
+   the rule and the takes still to come don't change because of them.
+4. **One early stop, because it can only be a no:** if a guest talking alone
+   without music reads over the cut, condition 1 has failed and no later take can
+   repair it. The founder can stop there, and the outcome is Dropped. Nobody else
+   needs to be asked.
+5. Otherwise the outcome is read once everyone is in, and recorded whichever way it
+   goes.
 
-## I. Hard don'ts
+## H. Hard don'ts
 
 - **Nobody is recorded without being told and agreeing** first.
 - **Claude never starts or stops** a capture, the dashboard or the recorder.
 - **No names** in file names, notes, documents or commits.
 - **Recordings stay under `data/`**: never committed, never sent anywhere.
-- **The dashboard doesn't run during part 1.**
-- **The cut doesn't move**, whatever the first evening shows.
+- **The dashboard doesn't run during these takes.**
+- **The cut doesn't move**, whatever the first visits show.
