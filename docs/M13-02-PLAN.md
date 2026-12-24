@@ -1,7 +1,8 @@
 # M13-02 — is "alone or not" measurable from voice spread? — protocol (REQUIRES-REVIEW)
 
-**Status:** draft, 2026-12-24, awaiting the founder's decision on D1–D5. Nothing
-new has been measured. This is a measurement: it publishes nothing, and a pass
+**Status:** D1–D5 approved by the founder as recommended, 2026-12-24. Script:
+`scripts/m13_alone_or_not.py`, with stage 1's takes and stop rule, committed
+before it was run on any recording. This is a measurement: it publishes nothing, and a pass
 only earns a separate change plan.
 
 **The question.** Can RTR tell one person from two or more by how different the
@@ -25,8 +26,8 @@ M12-07's phantom pairs.
 
 ## Stage 1 — existing recordings, offline, no people needed
 
-All JPad takes with a known number of people, through
-`layer_review_survey.py distance`, on the upper quartile (the median is reported
+All JPad takes with a known number of people, on the engine's certified speech,
+cut into segments that don't overlap (as `layer_review_survey.py distance`), on the upper quartile (the median is reported
 beside it):
 
 - **Alone:** the 16 no-music founder takes, and the S-MX takes of 10-26 and 11-20
