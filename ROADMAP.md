@@ -888,9 +888,9 @@ M13-02's measurement is in.
 
 ### M13-03 — Emotion on certified speech only — REQUIRES-REVIEW
 
-> **Measured 2026-12-24 (FIELD-NOTES, M13-03 entry).** Pauses pull valence and arousal down on 19 of 19 takes, but
+> **CLOSED 2026-12-24 (founder): the emotion input stays the whole window.** Measured in FIELD-NOTES, M13-03 entry. Pauses pull valence and arousal down on 19 of 19 takes, but
 > speech-only input fails the third part of the rule set in advance (it scatters slightly more). By the rule: no change
-> plan, the input stays. Awaiting the founder's ruling to close.
+> plan. Takes with known mood would reopen it.
 
 - **Problem:** The model mean-pools the whole 5 s window, pauses included. Room
   tone added to the same speech moved valence by −0.14 on one take (clear of its
@@ -911,6 +911,8 @@ M13-02's measurement is in.
 - **Effort:** M
 
 ### M13-04 — The activity term in `energy_score` — REQUIRES-REVIEW
+
+> **Comparison protocol drafted 2026-12-24 (`docs/M13-04-PLAN.md`), awaiting the founder's D1–D4. Nothing run yet.**
 
 - **Problem:** Onset density reads 2.00 on white noise and 1.60 on four people
   talking, because its threshold adapts to each window. It holds 0.20 of the
