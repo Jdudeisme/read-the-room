@@ -1512,6 +1512,85 @@ deliberately breaks a test (proving it gates).
   what `main` does on the day of writing.
 - **Effort:** M
 
+### M10-08 — Emotion model license: the shipped model is non-commercial — REQUIRES-REVIEW — **RELEASE BLOCKER**
+
+> **Blocks the first customer release, paid pilots included (founder,
+> 2026-12-24).** Private development on the current model continues.
+
+- **Problem:** The emotion layer's default model,
+  `audeering/wav2vec2-large-robust-12-ft-emotion-msp-dim`
+  (`src/sensing/config.py`, `emotion_model`), is licensed CC BY-NC-SA 4.0, and
+  its model card says "for research purpose only". A commercial license exists
+  only for a different audEERING model. (Model card and license text read
+  2026-12-24.)
+- **Why it matters:** Commercialization: RTR can't be sold with this model in
+  it. Swapping late costs more, because the V/A bands, the M6 track signatures
+  and the super-additivity ratios were all measured through this model.
+- **Scope:**
+  1. Settle the rights. Lead candidate:
+     `3loi/SER-Odyssey-Baseline-WavLM-Multi-Attributes` (MIT; outputs arousal,
+     dominance, valence). Open question: it was trained on MSP-Podcast, which UT
+     Dallas licenses to companies for a fee (US$10,000 the first year). Whether
+     that reaches models trained on the corpus is unknown; get a written answer
+     from the model's authors or UT Dallas. Fallbacks: audEERING's commercial
+     license (price not checked), or training a model on licensed data.
+  2. Compare the candidate with the current model offline, on saved captures:
+     inference time on JPad, and how far valence and arousal move per take.
+  3. If it goes ahead, a separate change plan covering what must be re-measured.
+  **Ruled out:** `tiantiaf/wavlm-large-msp-podcast-emotion-dim`; its project
+  README lists commercial use as out of scope. **Out of scope:** the headcount
+  model (ECAPA, Apache-2.0) and the VAD (Silero, MIT), whose licenses allow
+  commercial use.
+- **Acceptance criteria:**
+  - The license of the model that ships, and the answer on its training data,
+    are recorded in the repo with their sources.
+  - The offline comparison's protocol is approved before it runs, and its result
+    is recorded in FIELD-NOTES either way. No target numbers.
+  - A swap shows the benchmark regression row on JPad.
+- **Risk notes:** A swap changes published valence and arousal. It invalidates
+  every banked track signature and needs an M6 re-check. There is no valence
+  ground truth (M13-03), so the comparison can show speed and shift, not which
+  model is right. The candidate has a 24-layer encoder against today's 12, so it
+  may be slower. Its card loads it with `trust_remote_code=True`: read and pin
+  that code first. It must also run under the current `transformers` pin.
+- **Effort:** L
+
+### M10-09 — Music source license: Spotify can't be used in a commercial RTR — REQUIRES-REVIEW — **RELEASE BLOCKER**
+
+> **Blocks the first customer release, paid pilots included (founder,
+> 2026-12-24).** Private development on Spotify continues.
+
+- **Problem:** Spotify is the only `PlaybackProvider`. Its Developer Policy says
+  not to build products "targeted for use by businesses", that Spotify can't be
+  played publicly from a business (bars, restaurants, stores), and that
+  commercial uses aren't permitted for apps that stream its music.
+  (developer.spotify.com/policy, read 2026-12-24.)
+- **Why it matters:** Commercialization: venues are the intended deployment
+  (M11), and they are what the policy rules out. Selling RTR to individuals
+  is restricted too.
+- **Scope:**
+  1. Compare music services licensed for business use. Lead candidate:
+     Soundtrack, which Spotify's support page points businesses to. It
+     reportedly has an API; confirm that in its own documentation.
+  2. Check each against what the controller needs from `PlaybackProvider`
+     (`src/playback/provider.py`): `devices`, `play`, `queue`, `pause`,
+     `now_playing`, `tracks_for`. Also check price, regions, whether its terms
+     allow automated selection, and whether it covers public performance.
+  3. If one fits, a proposal for a second provider beside Spotify.
+  **Out of scope:** building the provider; removing Spotify from development.
+- **Acceptance criteria:**
+  - A written comparison in `docs/`, each claim with its source and the date it
+    was read, and a founder decision on the music source for release.
+  - No venue pilot runs on Spotify.
+- **Risk notes:** The provider is a clean seam, but the data isn't:
+  `data/playlists.json` and the banked track signatures are tied to Spotify
+  tracks, so a new source means re-curating and re-learning. A service that
+  can't queue or play a chosen track would change the controller's design.
+- **Effort:** M for the comparison; the provider is its own item.
+
+**Before release, both items:** a lawyer confirms the reading of these terms, and
+the remaining dependencies' licenses are audited. Neither has been done.
+
 ---
 
 ## M11 — Venue-ready: external microphones and external speakers
