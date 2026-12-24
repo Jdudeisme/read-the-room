@@ -654,3 +654,38 @@ def test_all_singleton_confetti_reads_as_crowd_SHELVED_M8_05():
         assert result.fragmentation == 1.0
         assert result.crowd_weight > 0.5
         assert result.log2_count > 3.0  # crowd regime, not solo
+
+
+class TestCountBasis:
+    """M13-01 (docs/M13-01-PLAN.md): a reading says whether any voice cluster
+    was counted. `max(len(passing), 1)` publishes 1 either way, and on
+    2026-12-10 that default was 73 % of a four-person room's fresh `solo`
+    frames (FIELD-NOTES 2026-12-24)."""
+
+    def test_no_cluster_over_the_floor_is_a_fallback(self):
+        # Twelve equal, mutually distant voices: 1/12 of the evidence each,
+        # under the 10 % floor. Quiet, so the crowd path stays out of it.
+        est = HeadcountEstimator()
+        voices = np.repeat(np.eye(12, dtype=np.float32), 3, axis=0)
+        est.add(voices, [1.25] * 36, now=0.0)
+        result = est.estimate(speech_ratio=0.5, loudness_dbfs=-50.0)
+        assert result.basis == "fallback"
+        # The label is all that is new: still the solo default.
+        assert (result.raw_clusters, result.log2_count) == (1, 0.0)
+
+    def test_one_voice_is_counted(self):
+        est = HeadcountEstimator()
+        est.add(_synthetic_speakers(1, 20, seed=9, spread=0.02), [1.25] * 20, now=0.0)
+        result = est.estimate(speech_ratio=0.5, loudness_dbfs=-35.0)
+        assert (result.raw_clusters, result.basis) == (1, "counted")
+
+    def test_one_voice_with_stray_fragments_is_counted(self):
+        rng = np.random.default_rng(2)
+        dominant_c = _unit(rng.standard_normal(192))
+        dominant = _cluster_at(dominant_c, 30, rng)
+        stray = _cluster_at(_center_at(dominant_c, 0.9, rng), 3, rng)
+        est = HeadcountEstimator()
+        est.add(np.vstack([dominant, stray]), [1.25] * 33, now=0.0)
+        result = est.estimate(speech_ratio=0.5, loudness_dbfs=-35.0)
+        assert result.fragmentation > 0.0
+        assert (result.raw_clusters, result.basis) == (1, "counted")

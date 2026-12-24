@@ -262,7 +262,10 @@ function onState(f) {
   if (f.headcount_bucket !== null) {
     $("hcbucket").textContent = f.headcount_bucket;
     const conf = f.headcount_confidence;
-    const rungs = conf >= 0.7 ? "±0 rungs" : conf >= 0.4 ? "±1 rung" : "±2+ rungs";
+    // M13-01: no voice cluster was counted, so the bucket is a default and
+    // a "±n rungs" precision claim would be false.
+    const rungs = f.headcount_basis === "fallback" ? "count unclear"
+      : conf >= 0.7 ? "±0 rungs" : conf >= 0.4 ? "±1 rung" : "±2+ rungs";
     // M7: flag counts that include distinct-voice rescues (quiet speakers
     // recovered from under the proportional evidence floor).
     const resc = f.headcount_rescued_clusters;

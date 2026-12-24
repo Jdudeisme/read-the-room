@@ -98,6 +98,7 @@ class TestWorker:
         assert reading.dispersion < 0.1
         assert reading.fragmentation == 0.0
         assert reading.smoothed_log2 == pytest.approx(0.0, abs=0.5)
+        assert reading.basis == "counted"  # M13-01: one voice, really counted
 
     def test_all_silence_mask_never_produces_a_reading(self, worker):
         """Even if a window is submitted, an all-False mask (no certified

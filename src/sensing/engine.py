@@ -417,7 +417,7 @@ class Engine:
         # Layer 4: headcount, gated on the same instantaneous VAD certification.
         # During silence nothing is submitted: the bucket holds and staleness
         # grows — silence is absence of evidence, not evidence of an empty room.
-        hc_bucket = hc_confidence = hc_staleness = None
+        hc_bucket = hc_confidence = hc_staleness = hc_basis = None
         if self.headcount is not None:
             if (
                 raw_ratio >= self.config.headcount_min_speech_ratio
@@ -436,6 +436,7 @@ class Engine:
             if hc_reading is not None:
                 hc_bucket = hc_reading.bucket
                 hc_confidence = hc_reading.confidence
+                hc_basis = hc_reading.basis
 
         energy = energy_score(loudness, activity, speech_ratio, arousal)
         clean = None
@@ -454,6 +455,7 @@ class Engine:
             analysis_stream="raw" if analysis is self.source else "clean",
             dominance_source=dominance_source,
             clean=clean,
+            hc_basis=hc_basis,
         )
 
     def _publish(
@@ -461,7 +463,7 @@ class Engine:
         arousal, confidence, staleness, hc_bucket, hc_confidence,
         hc_staleness, energy, now, playback_active, playback_track_id,
         music_dominance, emotion_correction, analysis_stream="raw",
-        dominance_source=None, clean=None,
+        dominance_source=None, clean=None, hc_basis=None,
     ) -> RoomState:
         """`clean` is (loudness, activity, DspResult, energy) on the clean
         stream while cancellation runs, else None: the clean_* fields are
@@ -514,5 +516,6 @@ class Engine:
             emotion_correction=emotion_correction,
             analysis_stream=analysis_stream,
             emotion_dominance_source=dominance_source,
+            headcount_basis=hc_basis,
             **clean_fields,
         )

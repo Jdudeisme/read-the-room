@@ -465,6 +465,7 @@ class TestSchemaAudit:
         "clean_spectral_balance": {"low": 0.2, "mid": 0.6, "high": 0.2},
         "clean_energy": 0.55,
         "clean_trend": "stable",
+        "headcount_basis": "fallback",  # M13-01
     }
 
     def _report(self, tmp_path, monkeypatch, capsys, annotations, overrides):
@@ -493,7 +494,7 @@ class TestSchemaAudit:
         from dashboard.annotations import SCHEMA_VERSION as ANN_V
         from dashboard.overrides import SCHEMA_VERSION as OVR_V
 
-        assert (ANN_V, OVR_V) == (2, 3)
+        assert (ANN_V, OVR_V) == (3, 4)
         ann = [record("wrong", 0.28, 0.4) for _ in range(3)] + [
             record("good", 0.6, 0.5), guard_record()]
         ovr = [override_record("skip", valence=0.28) for _ in range(2)] + [

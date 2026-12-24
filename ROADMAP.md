@@ -850,6 +850,8 @@ M13-02's measurement is in.
 
 ### M13-01 — Say when the headcount is a fallback — REQUIRES-REVIEW
 
+> **Plan approved 2026-12-24 (founder, D1–D4 as recommended); built and diff approved the same day. Not seen live yet.**
+
 - **Problem:** When no voice cluster passes the min-mass floor, the estimator
   returns 1, published as `solo` with no sign that nothing was counted. In the
   12-10 group session that was 73 % of fresh `solo` frames, at 0.66 median

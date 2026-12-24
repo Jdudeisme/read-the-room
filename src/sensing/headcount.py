@@ -65,7 +65,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .state import HeadcountBucket, bucket_from_log2
+from .state import HeadcountBasis, HeadcountBucket, bucket_from_log2
 
 # Raw log2 estimates kept on the reading for attribution (M5 observability).
 RECENT_RAW_KEEP = 5
@@ -322,6 +322,8 @@ class Estimate:
     # trio night's undercount frames attribute themselves from the log.
     separation: float | None = None  # silhouette; None = undefined (1 cluster)
     rescued_clusters: int = 0  # how many of raw_clusters came through rescue
+    # M13-01: "fallback" when no cluster passed and raw_clusters is the default 1.
+    basis: HeadcountBasis | None = None
 
 
 class HeadcountEstimator:
@@ -486,6 +488,9 @@ class HeadcountEstimator:
                     stray_segments -= n_segs
 
         raw = max(len(passing) + rescued, 1)  # evidence exists: someone is here
+        # M13-01: say which of the two that 1 is. The rescue needs a passing
+        # cluster, so `passing` alone decides.
+        basis: HeadcountBasis = "counted" if passing else "fallback"
         # Fraction of evidence stuck in mass-failing stray clusters. A solo
         # speaker sheds a few strays; crowd babble under heavy overlap can
         # fragment into ALL strays — a regime signal min-mass would otherwise
@@ -579,6 +584,7 @@ class HeadcountEstimator:
             fragmentation=fragmentation,
             separation=separation,
             rescued_clusters=rescued,
+            basis=basis,
         )
 
 
@@ -658,6 +664,7 @@ class HeadcountReading:
     # last few raw log2 estimates, newest last, so a smoothed-bucket anomaly
     # is attributable from a single frame even after the raw inputs subside.
     recent_raw_log2: tuple[float, ...] = ()
+    basis: HeadcountBasis | None = None  # M13-01, of the newest estimate
 
 
 class HeadcountWorker:
@@ -803,6 +810,7 @@ class HeadcountWorker:
                     ),
                     at=self._last_infer_at,
                     recent_raw_log2=tuple(self._recent_raw),
+                    basis=estimate.basis,
                 )
             log.debug(
                 "headcount took %.2fs (clusters=%d, crowd_w=%.2f, bucket=%s)",

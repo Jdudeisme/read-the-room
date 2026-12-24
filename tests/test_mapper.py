@@ -260,3 +260,14 @@ class TestSerialization:
         assert isinstance(parsed.matched_cell, tuple)
         assert parsed.schema_version == 1
         assert parsed.boundaries_snapshot == rec.boundaries_snapshot
+
+
+def test_fallback_headcount_changes_nothing_in_the_mapper():
+    """M13-01 D2 (founder, 2026-12-24): the basis is a label. Holding on a
+    fallback would have cut 2026-12-10's rulebook picks from 30 to 13
+    (FIELD-NOTES 2026-12-24)."""
+    recs = [
+        Mapper(MappingConfig()).update(make_state(timestamp=1.0, headcount_basis=b))
+        for b in (None, "counted", "fallback")
+    ]
+    assert recs[0] is not None and recs[0] == recs[1] == recs[2]

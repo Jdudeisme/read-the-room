@@ -69,9 +69,11 @@ class ConsoleRenderer:
 
     def _headcount_note(self, state: RoomState) -> str:
         if state.headcount_bucket is not None:
+            # M13-01: no voice was counted; the bucket is the default.
+            unclear = "count unclear, " if state.headcount_basis == "fallback" else ""
             return (
                 f"{state.headcount_bucket.value:8s} "
-                f"(conf {state.headcount_confidence:.2f}, "
+                f"({unclear}conf {state.headcount_confidence:.2f}, "
                 f"{state.headcount_staleness_s:.0f}s old)"
             )
         status = self._engine.headcount_status if self._engine else "unknown"

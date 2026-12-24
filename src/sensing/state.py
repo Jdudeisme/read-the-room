@@ -13,6 +13,8 @@ from typing import Literal
 
 Mood = Literal["excited", "tense", "chill", "flat"]
 Trend = Literal["rising", "stable", "falling"]
+# M13-01: did any voice cluster pass the headcount estimator's min-mass floor?
+HeadcountBasis = Literal["counted", "fallback"]
 
 
 class HeadcountBucket(str, Enum):
@@ -172,6 +174,19 @@ class RoomState:
     clean_spectral_balance: dict[str, float] | None = None
     clean_energy: float | None = None
     clean_trend: Trend | None = None
+
+    # What the newest headcount estimate rests on (M13-01). "counted": at
+    # least one voice cluster passed the min-mass floor. "fallback": none
+    # did, so the estimate is the "someone is here" default of 1. That means
+    # "couldn't count", not "one person" and not "several". On 2026-12-10,
+    # four people, 73 % of fresh `solo` frames were this default, at 0.66
+    # median confidence (FIELD-NOTES 2026-12-24). It describes one estimate,
+    # while headcount_bucket is smoothed (tau 20 s, 3-update hold), so for a
+    # few updates a `pair` can sit beside a fallback. A label only: the
+    # bucket, the confidence and the mapper don't read it (founder D2,
+    # 2026-12-24). None before the first reading. Additive, with the corpus
+    # schema bumped (annotations v3, overrides v4).
+    headcount_basis: HeadcountBasis | None = None
 
     def to_dict(self) -> dict:
         d = asdict(self)

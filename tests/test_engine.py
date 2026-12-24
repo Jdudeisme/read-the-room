@@ -505,6 +505,23 @@ def test_silence_submits_nothing_and_headcount_holds():
     assert state.headcount_staleness_s == 2.0
 
 
+def test_headcount_basis_reaches_the_frame():
+    """M13-01: absent before the first reading, then the reading's own."""
+    rig = Rig()
+    assert rig.tick(ratio=0.05).headcount_basis is None
+    for basis in ("fallback", "counted"):
+        rig.headcount.reading = HeadcountReading(
+            HeadcountBucket.SOLO, 0.66, 1, 0.0, 0.5, 1.0, 0.3, 0, 0.0,
+            at=rig.now, basis=basis,
+        )
+        state = rig.tick(ratio=0.05)
+        assert state.headcount_basis == basis
+        assert state.to_dict()["headcount_basis"] == basis
+        # D2: the confidence is published as before.
+        assert (state.headcount_bucket, state.headcount_confidence) == (
+            HeadcountBucket.SOLO, 0.66)
+
+
 class _Boom:
     def on_state(self, state):
         raise RuntimeError("consumer failure")

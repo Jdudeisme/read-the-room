@@ -10,6 +10,11 @@ Schema v2 (M12-04, founder D2 2026-10-11): the stamped state can carry the
 playback-clean heartbeat (`clean_loudness_dbfs`, `clean_activity_density`,
 `clean_spectral_balance`, `clean_energy`, `clean_trend`). They are None when
 cancellation was off. Additive: a v1 record is a v2 record without them.
+
+Schema v3 (M13-01, founder D4 2026-12-24): the stamped state can carry
+`headcount_basis` ("counted" / "fallback"). Additive: a v2 record is a v3
+record without it, and older frames with `headcount_raw_clusters` 1 and
+`headcount_fragmentation` 1.0 are the same case.
 """
 
 from __future__ import annotations
@@ -18,7 +23,7 @@ import json
 import time
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 VERDICTS = ("good", "wrong")
 
