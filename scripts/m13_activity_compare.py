@@ -216,11 +216,33 @@ def trend_of(t, e) -> np.ndarray:
     return np.array([tracker.update(float(v), float(x)) for x, v in zip(t, e)])
 
 
+def picks(frames) -> list:
+    """The shipped Mapper's emissions on logged frames: (time, cell, action)."""
+    import dataclasses
+
+    from mapping.config import MappingConfig
+    from mapping.mapper import Mapper
+    from sensing.state import HeadcountBucket, RoomState
+
+    names = {f.name for f in dataclasses.fields(RoomState)}
+    mapper, out = Mapper(MappingConfig()), []
+    for f in frames:
+        d = {k: v for k, v in f.items() if k in names}
+        d["headcount_bucket"] = HeadcountBucket(d["headcount_bucket"]) if d["headcount_bucket"] else None
+        r = mapper.update(RoomState(**d))
+        if r is not None:
+            out.append((r.timestamp, r.matched_cell, r.energy_action))
+    return out
+
+
 def report_logs(paths) -> None:
+    """Reported, not ruled on. The `picks` line was added after the rule was read."""
     from layer_review_survey import unique_frames
+    from mapping.mapper import GUARD_CELL
 
     for path in paths:
-        f = [x for x in unique_frames(path)]
+        f = unique_frames(path)
+        without = [dict(x) for x in f]
         for pre in ("", "clean_"):
             g = [x for x in f if x.get(pre + "energy") is not None]
             if not g:
@@ -234,8 +256,13 @@ def report_logs(paths) -> None:
             print(f"{Path(path).name} {pre}energy: {len(g)} frames; control: Shipped vs logged energy off by at most "
                   f"{off.max():.3f}, trend agrees {same:.3f}; Drop - Shipped median {np.median(e['drop'] - e['shipped']):+.3f}, "
                   f"trend differs {np.mean(tr['drop'] != tr['shipped']):.3f}")
+            for x, v, w in zip((w for w, y in zip(without, f) if y.get(pre + "energy") is not None), e["drop"], tr["drop"]):
+                x.update({pre + "energy": float(v), pre + "trend": str(w)})
             for k, v in tr.items():
                 print("   ", k, {n: round(float(np.mean(v == n)), 3) for n in ("rising", "stable", "falling")})
+        old, new = picks(f), picks(without)
+        ruled = [sum(c[0] != GUARD_CELL for _, c, _ in p) for p in (old, new)]
+        print(f"    picks: rulebook {ruled[0]} -> {ruled[1]}, identical {len(set(old) & set(new))} of {len(old)}")
 
 
 def cmd_rule(a) -> None:

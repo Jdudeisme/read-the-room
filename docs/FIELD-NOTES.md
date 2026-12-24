@@ -5,6 +5,80 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-24 (offline, M13-04) — the activity term makes energy worse at telling a group from one reader; both replacements fail; the rule says drop it
+
+**What this was.** The comparison in `docs/M13-04-PLAN.md`, run by
+`scripts/m13_activity_compare.py`, which was committed (`835db21`) before it saw
+a recording. 30 existing JPad takes and three session logs. Offline, nothing
+under `src/` changed. Config: `Config()` defaults, equal to JPad's `.env` here.
+
+**The checks on the script pass.** With today's term and three-term energy it
+gives the recorded volume-step shares (S-VS-Ib 0.000, G-VS-I 0.700). On the three
+logs it reproduces every logged `energy` and `clean_energy` within 0.001, and the
+trend on 99 % of frames.
+
+Medians over raw 5 s windows:
+
+| | shipped, onsets/s | movement, dB | fixed onsets/s |
+|---|---|---|---|
+| white noise, −60 and −20 dBFS | 2.00 | 1.20 | 0.00 |
+| quiet stretches (18 takes, 245 s) | — | 3.19 | 1.49 |
+| 10-09 C1 / C4, reading | 1.70 / 1.80 | 6.10 / 5.83 | 3.20 / 3.20 |
+| 10-09 C3, animated | 1.80 | 5.93 | 3.40 |
+| 11-20 S-C1 / S-C2, reading | 1.80 / 2.00 | 7.39 / 8.17 | 3.60 / 3.80 |
+| 11-20 G-C1 / G-C2, four people | 1.60 / 1.60 | 6.33 / 6.16 | 3.60 / 3.60 |
+
+How well energy separates lively from calm (0.5 = not at all, 1 = always):
+
+| day | shipped | **drop** | movement | fixed onsets |
+|---|---|---|---|---|
+| 10-09, animated vs reading | 0.999 | 1.000 | 0.993 | 0.999 |
+| 11-20, four people vs reading | **0.526** | **0.711** | 0.703 | 0.713 |
+
+**Against the rule:**
+
+| condition | movement | fixed onsets |
+|---|---|---|
+| 1. quiet reads low | holds | holds |
+| 2. lively reads higher | **fails** (both days) | **fails** (11-20) |
+| 3. beats Drop, 95 % interval above zero | **fails**: −0.007 (−0.022 to 0.000); −0.007 (−0.018 to −0.001) | **fails**: −0.001 (−0.003 to 0.000); +0.003 (−0.008 to +0.011) |
+| 4. no harm on a volume step | holds | holds |
+
+Neither passes. Drop meets condition 4 (`clean_trend` rising after the step 0.000
+/ 0.667 / 0.000, shipped 0.000 / 0.633 / 0.000) and isn't worse than Shipped: the
+difference is +0.001 (0.000 to 0.004) on 10-09 and **+0.185 (0.132 to 0.271)** on
+11-20. **Outcome: a change plan for Drop**, `docs/M13-04-DROP-PLAN.md`.
+
+**What it shows.**
+
+- **The term doesn't only carry nothing, it points the wrong way.** It reads lower
+  on four people (1.60) than on one reader (1.80–2.00). With it, energy told the
+  11-20 group from the reader no better than a coin toss.
+- **Both replacements have the same fault in milder form.** They tell talk from
+  noise, but one reader reads as active as four people or more. Overlapping
+  voices filling each other's gaps would do that; it wasn't tested.
+- Music alone after the canceller stays under talk on movement (3.2–4.2 dB
+  against 5.8 and up) but overlaps it on fixed onsets (2.0–3.4 per second
+  against 3.2 and up).
+
+**Dropping it on the logged sessions** (the other weights divided by 0.80):
+
+| session | `energy`, median change | `clean_trend` stable (M8: `trend`) | rulebook picks | emissions identical in time, cell and action |
+|---|---|---|---|---|
+| 12-10, 4 people | +0.029 | 0.627 → 0.578 | 30 → 30 | 29 of 34 |
+| 12-18, 4 people | −0.005 | 0.751 → 0.685 | 24 → 24 | 42 of 43 |
+| M8 smoke, 1 person | +0.031 | 0.805 → 0.777 | 18 → 18 | 17 of 20 |
+
+The last two columns are the shipped Mapper on the logged frames; that report was
+added to the script after the rule was read, and isn't part of the rule. Slopes
+grow, because the remaining weights do, so the trend is `stable` a little
+less often against the same 0.10/min threshold.
+
+**Limits.** One reader, one animated take, one group of four. The 10-09 day was at
+the ceiling for every version, so no replacement could have passed condition 3
+there; that didn't decide it, because both also failed on 11-20. 0.711 is still a
+modest separation. 12-18's stream was the blown-up canceller's.
+
 ## 2026-12-24 (offline, M13-03) — pauses in the window pull valence and arousal down on every no-music take; speech-only input doesn't pass the rule set in advance, so the input stays
 
 **What this was.** The measurement M13-03 asks for: `scripts/layer_review_survey.py

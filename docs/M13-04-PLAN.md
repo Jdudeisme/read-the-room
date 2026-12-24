@@ -2,7 +2,8 @@
 
 **Status:** D1–D4 approved by the founder as recommended, 2026-12-24. Script:
 `scripts/m13_activity_compare.py`, committed before it was run on any recording;
-its docstring fixes the details this protocol leaves open. This is the measurement only: if
+its docstring fixes the details this protocol leaves open. **Run the same day:
+outcome Drop** (FIELD-NOTES 2026-12-24, M13-04 entry). This is the measurement only: if
 it supports a change, that gets its own plan and diff, because it moves
 `energy`, `trend` and `clean_trend`.
 
