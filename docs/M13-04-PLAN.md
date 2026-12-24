@@ -1,7 +1,8 @@
 # M13-04 — the activity term in `energy_score` — comparison protocol (REQUIRES-REVIEW)
 
-**Status:** draft, 2026-12-24, awaiting the founder's decision on D1–D4. No
-candidate has been computed on any recording. This is the measurement only: if
+**Status:** D1–D4 approved by the founder as recommended, 2026-12-24. Script:
+`scripts/m13_activity_compare.py`, committed before it was run on any recording;
+its docstring fixes the details this protocol leaves open. This is the measurement only: if
 it supports a change, that gets its own plan and diff, because it moves
 `energy`, `trend` and `clean_trend`.
 

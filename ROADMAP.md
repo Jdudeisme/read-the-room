@@ -912,7 +912,7 @@ M13-02's measurement is in.
 
 ### M13-04 — The activity term in `energy_score` — REQUIRES-REVIEW
 
-> **Comparison protocol drafted 2026-12-24 (`docs/M13-04-PLAN.md`), awaiting the founder's D1–D4. Nothing run yet.**
+> **Comparison protocol approved 2026-12-24 (`docs/M13-04-PLAN.md`, founder D1–D4 as recommended).**
 
 - **Problem:** Onset density reads 2.00 on white noise and 1.60 on four people
   talking, because its threshold adapts to each window. It holds 0.20 of the
