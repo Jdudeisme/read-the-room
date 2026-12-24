@@ -2,7 +2,8 @@
 
 **Status:** D1–D5 approved by the founder as recommended, 2026-12-24. Script:
 `scripts/m13_alone_or_not.py`, with stage 1's takes and stop rule, committed
-before it was run on any recording. This is a measurement: it publishes nothing, and a pass
+before it was run on any recording. **Stage 1 run the same day: go, cut fixed at
+0.8913** (FIELD-NOTES 2026-12-24, M13-02 entry). Stage 2 has not been recorded. This is a measurement: it publishes nothing, and a pass
 only earns a separate change plan.
 
 **The question.** Can RTR tell one person from two or more by how different the

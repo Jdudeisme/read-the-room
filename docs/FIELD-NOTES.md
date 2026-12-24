@@ -5,6 +5,47 @@ The gates live in the milestone test plans; this file records what the
 tool did in the wild, what the logs captured, and which hypotheses that
 raises. Newest session first.
 
+## 2026-12-24 (offline, M13-02 stage 1) — on JPad's mic, the upper quartile of voice distances separates the founder alone from a group of four on all 45 takes; the cut is fixed at 0.891 for stage 2
+
+**What this was.** Stage 1 of `docs/M13-02-PLAN.md`: can "alone or not" be read
+from how different the last 90 s of voice segments are from each other?
+`scripts/m13_alone_or_not.py`, with its take list and stop rule, was committed
+(`7692db1`) before it saw a recording. Offline, nothing under `src/` changed.
+Config: `Config()` defaults, equal to JPad's `.env` here; canceller as on `main`.
+Every music take locked, so none was left out. Each take's value is the median of
+its buffers; the medians that finding 2 below recorded come out the same.
+
+| takes | n | buffers | **upper quartile** | median distance |
+|---|---|---|---|---|
+| founder alone, no music | 16 | 160 | 0.56–0.73 | 0.50–0.64 |
+| founder alone, over music, cancelled | 18 | 233 | 0.68–0.81 | 0.61–0.74 |
+| four people, no music | 2 | 28 | 0.97–0.98 | 0.90–0.91 |
+| four people, over music, cancelled | 9 | 93 | 0.97–1.01 | 0.90–0.94 |
+
+**Stop rule: go.** The highest alone take is 10-26 S-MX-J76 at 0.809 and the
+lowest group take is 11-20 G-MX-H66 at 0.973. **The cut for stage 2 is halfway,
+0.8913, and is not moved after this.**
+
+- Buffer by buffer, 0 of 393 alone buffers are over the cut (highest 0.821), and
+  3 of 121 group buffers are under it, all in the last 30 s of G-C1.
+- **Our own music pushes one person up.** Without music the founder reads
+  0.56–0.73; over 76 % music, up to 0.81. That is the thin side of the margin, and
+  the likeliest place for stage 2 to fail.
+- The live canceller's own output agrees: on the 12-10 clip (four people, music),
+  0 of 43 buffers are under the cut.
+
+**It doesn't carry over to another mic.** On the 07-15 voice memo, buffers ending
+by 551 s, probably the founder alone, read 0.77–0.94, and 24 % are over this cut.
+The two-person part (from 581 s) reads 0.93–1.01, all over it. That is the only
+look at a pair so far, on the wrong mic.
+
+**What this doesn't show.** One solo voice and one group, so the gap may be the
+founder's voice and not "alone". No pair on JPad's mic, which is the hard case.
+Stage 1 could only stop the idea, not pass it.
+
+**Next:** stage 2, new voices recorded by the founder, under the rule already
+approved. Its run sheet comes first.
+
 ## 2026-12-24 (offline, M13-04) — the activity term makes energy worse at telling a group from one reader; both replacements fail; the rule says drop it
 
 **What this was.** The comparison in `docs/M13-04-PLAN.md`, run by
